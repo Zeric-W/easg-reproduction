@@ -1,0 +1,39 @@
+{
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "python_executable": "/home/dex/.cache/easg-models/vllm-cu130/bin/python",
+  "inference_packages": {
+    "vllm": "0.34.0",
+    "torch": "2.14.0",
+    "transformers": "5.22.2",
+    "flashinfer-python": "0.7.3",
+    "numpy": "2.3.5",
+    "pillow": "13.0.0",
+    "httpx": "0.29.0",
+    "ninja": "1.13.2",
+    "triton": "3.8.0"
+  },
+  "isaac_version": "5.1.0.0",
+  "hardware": [
+    "0, NVIDIA GeForce RTX 5090, 00000000:16:00.0, 32607 MiB, 580.178.04",
+    "1, NVIDIA GeForce RTX 5090, 00000000:38:00.0, 32607 MiB, 580.178.04",
+    "2, NVIDIA GeForce RTX 5090, 00000000:49:00.0, 32607 MiB, 580.178.04",
+    "3, NVIDIA GeForce RTX 5090, 00000000:5A:00.0, 32607 MiB, 580.178.04",
+    "4, NVIDIA GeForce RTX 5090, 00000000:B8:00.0, 32607 MiB, 580.178.04",
+    "5, NVIDIA GeForce RTX 5090, 00000000:C8:00.0, 32607 MiB, 580.178.04",
+    "6, NVIDIA GeForce RTX 5090, 00000000:D8:00.0, 32607 MiB, 580.178.04"
+  ],
+  "kv_cache_bytes_args": {
+    "off_1024": "1850M",
+    "on_1024": "1850M",
+    "on_12288": "1850M",
+    "on_wall": "4608M"
+  },
+  "cuda_toolkit_in_vllm_environment": "lib/python3.11/site-packages/nvidia/cu13",
+  "historical_launch_temp_links": {
+    "tools/ninja": "/home/dex/miniconda3/envs/robotwin2/bin/ninja",
+    "libs/libcudart.so": "$CUDA_HOME/lib/libcudart.so.13"
+  },
+  "source_copy": "protocol/source contains a snapshot of the Python control and scoring modules, default config and prompt",
+  "per_run_seed": "41 + step_index",
+  "batching": "shared vLLM continuous batching"
+}

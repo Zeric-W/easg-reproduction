@@ -1,0 +1,188 @@
+{
+  "git_repository": "https://github.com/General-Robo/EASG",
+  "official_commit": "ca10d8f9a08ceea1b8e6d6838391bb2d711544e1",
+  "libero_commit": "f78abd68ee283de9f9be3c8f7e2a9ad60246e95c",
+  "base_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "base_weight_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+  "versions": {
+    "training": {
+      "torch": "2.9.1+cu128",
+      "transformers": "5.19.0",
+      "peft": "0.19.1",
+      "accelerate": "1.15.0",
+      "vllm": null,
+      "robosuite": null,
+      "mujoco": null
+    },
+    "simulation": {
+      "torch": "2.7.0+cu128",
+      "transformers": null,
+      "peft": null,
+      "accelerate": null,
+      "vllm": null,
+      "robosuite": "1.4.1",
+      "mujoco": "3.2.3"
+    },
+    "inference": {
+      "torch": "2.14.0",
+      "transformers": "5.22.2",
+      "peft": null,
+      "accelerate": null,
+      "vllm": "0.34.0",
+      "robosuite": null,
+      "mujoco": null
+    }
+  },
+  "shared_sources": {
+    "output/setup/qwen35_08b_wall/suite.py": {
+      "sha256": "782edc526a15bb923c7d6bbeaf3b2754c978e52e7227a5123b1a3db3874bbd6d",
+      "matches_previous_frame_protocol": true
+    },
+    "output/setup/qwen35_08b_wall/summarize.py": {
+      "sha256": "1c06f20d71afbe6b3f8ebdec12f6d3e07660abb679a417e8882cf1d3041d4e12",
+      "matches_previous_frame_protocol": true
+    },
+    "python.sh": {
+      "sha256": "d2c92897fde8c206ccbb1df4ba9f50608b9f52556518e40d9fcc1ca2ebf6315b",
+      "matches_previous_frame_protocol": true
+    },
+    "script/client.py": {
+      "sha256": "c90f143fb1df58fed5d587bdb0b4a48d24ab318ea6ba2aeb1f40bf5364bbfb84",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/__init__.py": {
+      "sha256": "5a2ebfe89ce4680ea67facb8a22abe3040cd7c4e8d058ccb33120790fb4a6a25",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/assets.py": {
+      "sha256": "1e1e0d300de78bea32407f4a1b51495a1ea30e58a04614dbf9ea110eb3b92362",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/base.py": {
+      "sha256": "7bf99a2ab3aa69231ba05e917d48466c8ad78fedc2ef28c5b444c7e50188ad0c",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/drawer.py": {
+      "sha256": "cf0d11004d253410d82adb84c4fa7e0025dfa54d9d78b3876ff324694d46c2fb",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/geometry.py": {
+      "sha256": "b87a41bdf63f87cae197db074d72e495626359c7a8c4ed632a0940f57b26359d",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/grasp.py": {
+      "sha256": "7282a3bef1e6b660248f62c98aac636736e418277b601dbac4250c0bb294c136",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/laptop.py": {
+      "sha256": "e2c806c03d782f86dc62b40ce81e8e03054a867847704b01377f67132c9deba9",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/layout.py": {
+      "sha256": "147fab6886932723d6b80e4b2a84c50a74be69f9275c86f669cddb729fc7e788",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/occluded_banana.py": {
+      "sha256": "146e0bb61c7f45c7f263f36c66246e724b81d3b0d1f2f7ac9812dc98cc103c4f",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/pick_place.py": {
+      "sha256": "3d215a654e71492acaae7ac59b2b865a9038f92c23f2d2f7ff191282f52ad546",
+      "matches_previous_frame_protocol": true
+    },
+    "script/construct_scene/tabletop.py": {
+      "sha256": "7aa7f19b01b75638df2ac3f8d352ad7355f0d0ab5bd49eb523db68effca53d80",
+      "matches_previous_frame_protocol": true
+    },
+    "script/control_robot.py": {
+      "sha256": "55cdd8857bdd8d911193285bac13b6f793c8973868d94e19e6676340c9ec48f2",
+      "matches_previous_frame_protocol": true
+    },
+    "script/frame_drawing.py": {
+      "sha256": "5425499b64d0bb9a5abb740b40d1729456964cb73bc7f1b901abc52bc28a3a29",
+      "matches_previous_frame_protocol": true
+    },
+    "script/local_inference.py": {
+      "sha256": "fdb232b5b03be38f579989383a216ae7a2ec360aa44b48dc67239eb6e8e9446e",
+      "matches_previous_frame_protocol": true
+    },
+    "script/motion.py": {
+      "sha256": "297fd430259957afc5a40bf4ce206b87e2116e25d9ce84a70e34af0ece5f600d",
+      "matches_previous_frame_protocol": true
+    },
+    "script/observation.py": {
+      "sha256": "af679d823284405e5368014251fb8ddd67a262d272e06bd124050ff62251ece1",
+      "matches_previous_frame_protocol": true
+    },
+    "script/output_paths.py": {
+      "sha256": "5cd36ce2b022825dd93db1ef41bf5c4914ade85ab54f1702de3014630cc1a7a0",
+      "matches_previous_frame_protocol": true
+    },
+    "script/parse_util.py": {
+      "sha256": "be5f26bbbf462ecf16f89bf28049a08e354566d88532742aec03c3559561ff89",
+      "matches_previous_frame_protocol": true
+    },
+    "script/process_prompt.py": {
+      "sha256": "afc37cce01eb12fe602d0240fec2ee49b4e4597b242576ce4234cfe34b199fa8",
+      "matches_previous_frame_protocol": true
+    },
+    "script/prompt/prompt.txt": {
+      "sha256": "2fd8e41dc49a7f1af04b913863782fb07bf9107aaaaa0870e0d4f30f69804102",
+      "matches_previous_frame_protocol": true
+    },
+    "script/replay.py": {
+      "sha256": "d600829478b5e4d3376f8ab792c471144f87abfebbabfca45d7015da70c0ddfd",
+      "matches_previous_frame_protocol": true
+    },
+    "script/run.py": {
+      "sha256": "12701953a3861abb4cb663b944da521b11bdb353d075369d82c2d7e61862c45c",
+      "matches_previous_frame_protocol": true
+    },
+    "script/settings.py": {
+      "sha256": "d831e1d6427d811610ad8451f9f72b042a6f2eba4a85bca22ad302e803e6c5a5",
+      "matches_previous_frame_protocol": true
+    },
+    "script/simulation.py": {
+      "sha256": "c8f3650e3747dc4a6d9b08bf155fcb4501fae91ef92638f4f5a930a791cd45a6",
+      "matches_previous_frame_protocol": true
+    }
+  },
+  "reused": {
+    "official_libero": "/data/wjy/EASG/output/models/Qwen3.5-0.8B/libero_spatial_official_480_20261207",
+    "frame_seed_7_and_isaac": "/data/wjy/EASG/output/models/Qwen3.5-0.8B/libero_spatial_frame_step136220_20261207"
+  },
+  "environment_seeds": [
+    7,
+    107,
+    207
+  ],
+  "starts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "max_steps": 600,
+  "warmup": 5,
+  "training_step": 136220,
+  "training_gpus": [
+    1,
+    3,
+    4,
+    5
+  ],
+  "isaac_wall_limit_s": 480,
+  "protocol_note": "GPU choice and evaluation timestamps recorded in branch stage logs"
+}

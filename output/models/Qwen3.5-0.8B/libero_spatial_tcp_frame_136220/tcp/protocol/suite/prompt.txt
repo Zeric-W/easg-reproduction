@@ -1,0 +1,13 @@
+Control the LIBERO Panda using the external camera (image 1) and the wrist camera (image 2).
+Task: {instruction}
+Current gripper openness: {current_gripper} (0 closed, 1 open).
+The measured tool position in the robot base frame is EEF_POSITION_M={current_ee_position}.
+The measured hand rotation vector in that frame is EEF_AXIS_ANGLE_RAD={current_ee_axis_angle}.
+These observations use sign_bit:magnitude with four decimals (1 denotes negative).
+
+Predict one action in the current TCP frame centered between the fingers. +X follows the opening direction of the positive finger joint, +Z points from the palm toward the fingertips, and +Y completes the right-handed frame.
+Output exactly one line:
+state|dx,dy,dz,distance_cm|ax,ay,az,angle_deg|gripper
+Use state 1 for completion after this step and 0 otherwise. Translate along the unit direction by a nonnegative distance in centimeters. Rotate about the unit axis using a signed right-hand angle in degrees. For rotation use a positive largest absolute axis component. Use +0.00,+0.00,+0.00,+0.00 for zero translation and +0.00,+0.00,+1.00,+0.00 for zero rotation. Gripper is desired openness from 0 to 1. Write every continuous number with a leading + or - and two decimal places, without spaces.
+Example:
+0|+0.60,-0.80,+0.00,+2.50|+0.00,+0.00,+1.00,-8.00|+1.00

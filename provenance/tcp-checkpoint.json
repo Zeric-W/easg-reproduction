@@ -1,0 +1,8 @@
+{
+  "branch": "tcp",
+  "step": 136220,
+  "epoch": 70,
+  "sha256": "83de51faf4b0089383989a982bf5da1d8ce0e866b22d7669749d80653d331d94",
+  "source": "/data/wjy/EASG/libero-finetune-easg/outputs/libero_spatial_lora70/checkpoint-136220",
+  "timestamp": "2026-12-08T02:03:35.610642+00:00"
+}

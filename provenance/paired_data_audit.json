@@ -1,0 +1,29 @@
+{
+  "byte_equal_pngs": 124500,
+  "matching_rgb_images": 124500,
+  "paired_rows": 62250,
+  "tasks": 10,
+  "demonstrations": 500,
+  "metadata_fields": [
+    "source_hdf5",
+    "task_slug",
+    "instruction",
+    "demo",
+    "observation_frame_index",
+    "supervised_action_index",
+    "alignment",
+    "terminal_observation",
+    "task_state",
+    "current_gripper_openness",
+    "current_ee_position_m",
+    "current_ee_axis_angle_rad",
+    "raw_libero_action",
+    "source_image_convention",
+    "exported_vertical_flip"
+  ],
+  "ordered_id_and_image_digest": "2d68e14d026150fad60588e55bb57a82dea4352664bbdbb12a2c47f2b9939bc9",
+  "manifests": {
+    "frame": "5d8c8774abb8e6af39032ae62da88141695ad93f37b70aaeb2d0863bcadb432a",
+    "tcp": "a7a2a4231347e61de1da0e0621bb7bbcfed00c8236c4abeb011be8ac1980f19e"
+  }
+}

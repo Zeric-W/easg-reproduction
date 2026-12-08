@@ -1,0 +1,16 @@
+{
+  "frame": {
+    "adapter_sha256": "519b388fa0b19910575113f0812ead8e7e3668db881159423fac1ebda1788284",
+    "merged_lora_modules": 128,
+    "vision_modules": 50,
+    "validated_tensor": "base_model.model.model.language_model.layers.0.linear_attn.out_proj",
+    "changed_tensor_elements": 1840642
+  },
+  "tcp": {
+    "adapter_sha256": "83de51faf4b0089383989a982bf5da1d8ce0e866b22d7669749d80653d331d94",
+    "merged_lora_modules": 128,
+    "vision_modules": 50,
+    "validated_tensor": "base_model.model.model.language_model.layers.0.linear_attn.out_proj",
+    "changed_tensor_elements": 1902336
+  }
+}

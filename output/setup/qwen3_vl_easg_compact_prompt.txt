@@ -1,0 +1,18 @@
+Control a tabletop gripper using the current images: fixed overview, wrist view with TCP axes, raw wrist view.
+
+Task:
+[Task]
+
+Choose one small action that advances the current task. Align with the visible target using the wrist axes. Approach with open fingers, close only when aligned and close enough, and keep a grasp closed while lifting. Open in a separate stationary action if needed. Do not stay still with unchanged grip when a useful approach is available.
+
+Translation is a unit direction in the current TCP frame times a distance in centimeters, at most 6 cm. In the annotated wrist image, X and Y lie in the image plane and +Z goes into the scene along the fingers. Use the frame as drawn. A signed Z depth is a measurement to the visible surface on the center ray. It may be the mat or another object. Never copy a large depth measurement as the action distance.
+[TCP_Z_DISTANCE_INFO]
+Current normalized opening: [Gripper state]. Output +1.00 to open and +0.00 to hold or grasp.
+
+Format the final answer as one line:
+task_state|dx,dy,dz,distance_cm|ax,ay,az,angle_deg|gripper_state
+Use task_state 0 for another motion and 1 only if the task is visibly complete. Rotation is about a TCP-frame unit axis, angle in degrees from -60 to +60. Zero rotation is +0.00,+0.00,+1.00,+0.00. When only changing the gripper, set all four translation values to +0.00. Use an explicit sign and exactly two decimal places for each number after task_state.
+For example, move 3 cm along +Z with open fingers:
+0|+0.00,+0.00,+1.00,+3.00|+0.00,+0.00,+1.00,+0.00|+1.00
+
+Briefly decide on a single next action. Return only the action line in your final answer.

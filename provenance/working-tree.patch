@@ -1,0 +1,849 @@
+diff --git a/README.md b/README.md
+index 881fda9..f3530bb 100644
+--- a/README.md
++++ b/README.md
+@@ -122,11 +122,10 @@ In each new terminal, activate `easg` for Option A or select the standalone laun
+ ## 2. Check the scene without calling a model
+ 
+ ```bash
+-"$EASG_PYTHON" script/run.py --task pick_place --headless --observe-only \
+-  --output output/observe_pick_place
++"$EASG_PYTHON" script/run.py --task pick_place --headless --observe-only
+ ```
+ 
+-This prepares the scene and captures one observation without an API key or model request. Inspect the following files in `output/observe_pick_place/step_001/`:
++This captures one observation without an API key. The script prints the run directory under `output/scene_observations/pick_place_banana/`. Open its `step_001/` directory to inspect the following files.
+ 
+ - `external.png`: external camera view.
+ - `wrist.png`: raw wrist camera view.
+@@ -166,13 +165,16 @@ Pick up a banana and place it on the plate:
+ To change the grasped object or output path:
+ 
+ ```bash
+-"$EASG_PYTHON" script/run.py --task pick_place --headless --object cucumber --output output/cucumber_run01
++"$EASG_PYTHON" script/run.py --task pick_place --headless --object cucumber \
++  --output output/models/qwen@qwen3.8-27b/pick_place_cucumber/run01
+ ```
+ 
+-Supported objects: `banana`, `cucumber`, `carrot`.
++The supported objects are `banana`, `cucumber`, `carrot`, and `cube`.
+ 
+ Based on our testing, the success rate is around 55%, so you may need to run it a few times before getting a successful result. 
+ 
++For a grasp-and-hold trial, use `--task grasp --object cucumber` or `--task grasp --object cube`. The object must rise more than 6 cm above its settled starting height with contact force above 0.1 N on each finger for at least 0.5 seconds.
++
+ ### Randomized object and target positions
+ 
+ **Position randomization is supported for pick-and-place tasks and is disabled by default.** Enable it to test different initial layouts: both the grasped object and the placement target are randomized in XY on the workmat. Initial orientations, scales, camera poses, lighting, and materials remain unchanged.
+@@ -196,7 +198,7 @@ For example, use GPU 1, a different prompt, `high` reasoning, and at most 50 act
+   --gpu 1 \
+   --prompt-template script/prompt/prompt.txt \
+   --reasoning-effort high --max-task-steps 50 \
+-  --output output/carrot_custom_run01
++  --output output/models/qwen@qwen3.8-27b/pick_place_carrot/custom_run01
+ ```
+ 
+ TCP Z distances are measured independently on the positive and negative half-axes. Each available side is drawn to its nearest observed surface sample; unavailable sides are omitted. Custom prompts should describe these signed distances.
+@@ -240,7 +242,18 @@ For the full list of options:
+ 
+ ## 5. View results and replay
+ 
+-Open the output directory after a run:
++By default, `script/run.py` and `script/replay.py` write to
++`output/models/<model>/<task>/<UTC timestamp>/` for model inference. For example, a banana trial with
++`nvidia/nemotron-3.5-super-vl:free` goes under
++`output/models/nvidia@nemotron-3.5-super-vl+free/pick_place_banana/`.
++The task name includes the object, any non-default target and any book-occlusion condition.
++A replay that continues with fresh model actions uses the selected model's directory.
++Scene previews use `output/scene_observations/<task>/`, saved-action replays
++use `output/action_replays/<task>/`, and scripted physics checks use
++`output/physics_diagnostics/<task>/`. Pass `--output` to choose the exact run
++directory, or `--resume-from` to read a saved run.
++
++Each run contains the following files as applicable.
+ 
+ - `execution.mp4`: task recording.
+ - `result.json`: final physical evaluation; check `success` rather than only the model's completion claim.
+diff --git a/config/README.md b/config/README.md
+index 79312e0..753790c 100644
+--- a/config/README.md
++++ b/config/README.md
+@@ -1,11 +1,12 @@
+ # Physics and Motion Configuration
+ 
+ To create a custom configuration, copy `default.json` to a new JSON file in this directory,
+-edit its values, and select it by filename. Run these commands from the project root:
++edit its values, and select it by filename. Run the examples from the project root.
++For replay, set `MODEL`, `TASK`, and `RUN` to the directory names of a saved trial.
+ 
+ ```bash
+ ./python.sh script/run.py --config default.json --task pick_place --headless
+-./python.sh script/replay.py --config default.json --resume-from output/previous_run --replay-only --headless
++./python.sh script/replay.py --config default.json --resume-from "output/models/$MODEL/$TASK/$RUN" --replay-only --headless
+ ./python.sh script/construct_scene/tabletop.py --config default.json
+ ./python.sh script/control_robot.py --config default.json --joints 0 -0.785 0 -2.356 0 1.571 0.785
+ ```
+diff --git a/libero-finetune/README.md b/libero-finetune/README.md
+index 2184edb..b0ef70b 100644
+--- a/libero-finetune/README.md
++++ b/libero-finetune/README.md
+@@ -42,7 +42,7 @@ python scripts/evaluate.py --benchmark "$SUITE"
+ 
+ The evaluator loads the checkpoint for the selected suite automatically. For example, `libero_10` uses `checkpoints/long/checkpoint`. By default it runs 16 episodes per task on one GPU, with up to 600 steps per episode. Add `--save-video` to record rollouts.
+ 
+-Results are written to a new run directory under `data/rollouts/evaluate/`. Open its `summary.json` to check `num_tasks_completed`, `worker_failures`, and `overall_success_rate`.
++Results go to `EASG/output/models/<base model directory name>/<benchmark>/<UTC timestamp>/`. Each run has a `task_XX_*/` directory for each evaluated task and records the adapter path in `run_config.json`. Pass `--output-dir` to choose the exact run directory. Open its `summary.json` to check `num_tasks_completed`, `worker_failures`, and `overall_success_rate`.
+ 
+ ## Train and evaluate your own checkpoint
+ 
+@@ -90,4 +90,4 @@ conda activate easg-libero
+ python scripts/evaluate.py --benchmark "$SUITE" --adapter-path "$OUTPUT_DIR"
+ ```
+ 
+-The run writes its own `summary.json` under `data/rollouts/evaluate/`, using the same evaluation settings as the bundled checkpoint.
++The run writes its own `summary.json` using the same directory layout and evaluation settings as the bundled checkpoint.
+diff --git a/libero-finetune/requirements-sim.txt b/libero-finetune/requirements-sim.txt
+index b4f85e2..f2cfa34 100644
+--- a/libero-finetune/requirements-sim.txt
++++ b/libero-finetune/requirements-sim.txt
+@@ -3,6 +3,7 @@ numpy==1.26.0
+ robosuite==1.4.1
+ mujoco==3.2.3
+ bddl==1.0.1
++future==1.0.0
+ gym==0.25.2
+ imageio==2.37.0
+ imageio-ffmpeg==0.6.0
+diff --git a/libero-finetune/scripts/evaluate.py b/libero-finetune/scripts/evaluate.py
+index fc72c01..ea6c65b 100644
+--- a/libero-finetune/scripts/evaluate.py
++++ b/libero-finetune/scripts/evaluate.py
+@@ -25,6 +25,9 @@ from typing import Any, Iterable
+ 
+ 
+ PROJECT_ROOT = Path(__file__).resolve().parents[1]
++sys.path.append(str(PROJECT_ROOT.parent / "script"))
++from output_paths import default_run_directory
++
+ LIBERO_ROOT = Path(os.environ.get("LIBERO_ROOT", PROJECT_ROOT / "third_party/LIBERO"))
+ DEFAULT_MODEL_PATH = Path(os.environ.get("MODEL_PATH", PROJECT_ROOT / "models/Qwen3.5-0.8B"))
+ BUNDLED_ADAPTERS = {
+@@ -35,7 +38,6 @@ BUNDLED_ADAPTERS = {
+ }
+ DEFAULT_PROMPT = PROJECT_ROOT / "prompt.txt"
+ DEFAULT_MODEL_PYTHON = Path(os.environ.get("MODEL_PYTHON", sys.executable))
+-DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "data/rollouts/evaluate"
+ DEFAULT_DEVICES = "cuda:0"
+ READY_PREFIX = "__QWEN_ROLLOUT_READY__"
+ RESPONSE_PREFIX = "__QWEN_ROLLOUT_RESPONSE__"
+@@ -47,10 +49,6 @@ def utc_now() -> str:
+     return datetime.now(timezone.utc).isoformat()
+ 
+ 
+-def timestamp() -> str:
+-    return datetime.now().strftime("%Y%m%d_%H%M%S")
+-
+-
+ def validate_common_args(args: argparse.Namespace) -> None:
+     for name in ("model_path", "adapter_path"):
+         path = Path(getattr(args, name)).expanduser().resolve()
+@@ -384,8 +382,9 @@ class QwenPolicyWorker:
+         self.process: subprocess.Popen[str] | None = None
+ 
+     def start(self) -> None:
++        # Resolving the Python symlink can escape its virtual environment.
+         command = [
+-            str(self.args.model_python.expanduser().resolve()),
++            str(self.args.model_python.expanduser().absolute()),
+             str(Path(__file__).resolve()),
+             "--model-worker",
+             "--model-path", str(self.args.model_path.expanduser().resolve()),
+@@ -631,7 +630,8 @@ def parse_args() -> argparse.Namespace:
+     parser.add_argument("--model-python", type=Path, default=DEFAULT_MODEL_PYTHON)
+     parser.add_argument("--libero-root", type=Path, default=LIBERO_ROOT)
+     parser.add_argument("--prompt-template", type=Path, default=DEFAULT_PROMPT)
+-    parser.add_argument("--output-dir", type=Path, default=None)
++    parser.add_argument("--output-dir", type=Path,
++                        help="Exact run directory (default: EASG/output/models/<model>/<benchmark>/<UTC timestamp>)")
+     parser.add_argument("--benchmark", default="libero_goal")
+     parser.add_argument("--episodes-per-task", type=int, default=16)
+     parser.add_argument("--start-state-index", type=int, default=0)
+@@ -936,7 +936,10 @@ def main_suite(args: argparse.Namespace) -> int:
+     prompt_path = args.prompt_template.expanduser().resolve()
+     if not prompt_path.is_file():
+         raise FileNotFoundError(f"Prompt template not found: {prompt_path}")
+-    output_dir = (args.output_dir or (DEFAULT_OUTPUT_ROOT / timestamp())).expanduser().resolve()
++    output_dir = args.output_dir or default_run_directory(
++        args.model_path.expanduser().resolve().name, args.benchmark
++    )
++    output_dir = output_dir.expanduser().resolve()
+     output_dir.mkdir(parents=True, exist_ok=False)
+     configure_libero(args, output_dir)
+ 
+@@ -991,7 +994,7 @@ def main_suite(args: argparse.Namespace) -> int:
+             "--worker-id", str(worker_id),
+             "--model-path", str(args.model_path.expanduser().resolve()),
+             "--adapter-path", str(args.adapter_path.expanduser().resolve()),
+-            "--model-python", str(args.model_python.expanduser().resolve()),
++            "--model-python", str(args.model_python.expanduser().absolute()),
+             "--libero-root", str(args.libero_root.expanduser().resolve()),
+             "--prompt-template", str(prompt_path),
+             "--output-dir", str(output_dir),
+diff --git a/libero-finetune/scripts/finetune.py b/libero-finetune/scripts/finetune.py
+index f8a5d30..5f3a01f 100644
+--- a/libero-finetune/scripts/finetune.py
++++ b/libero-finetune/scripts/finetune.py
+@@ -116,6 +116,11 @@ def parse_args() -> argparse.Namespace:
+             "This is mathematically equivalent to full-sequence logits when source labels are -100."
+         ),
+     )
++    parser.add_argument(
++        "--channels-last-vision-patches",
++        action="store_true",
++        help="Use channels_last_3d weights for the Qwen3.5 vision patch Conv3d.",
++    )
+     parser.add_argument("--attn-implementation", default="sdpa", choices=["sdpa", "flash_attention_2", "eager"])
+     parser.add_argument("--gradient-checkpointing", action=argparse.BooleanOptionalAction, default=True)
+     parser.add_argument("--trust-remote-code", action=argparse.BooleanOptionalAction, default=True)
+@@ -866,6 +871,8 @@ def main() -> None:
+         "attn_implementation": args.attn_implementation,
+     }
+     model = import_qwen_model_class().from_pretrained(args.model_path, **model_kwargs)
++    if args.channels_last_vision_patches:
++        model.model.visual.patch_embed.proj.to(memory_format=torch.channels_last_3d)
+     if hasattr(model, "config"):
+         model.config.use_cache = False
+         if hasattr(model.config, "text_config"):
+diff --git a/libero-finetune/scripts/train.sh b/libero-finetune/scripts/train.sh
+index 1928f51..c5202bb 100644
+--- a/libero-finetune/scripts/train.sh
++++ b/libero-finetune/scripts/train.sh
+@@ -95,6 +95,7 @@ args=(
+   --dataloader-num-workers "$DATALOADER_NUM_WORKERS"
+ )
+ 
++[[ "${CHANNELS_LAST_VISION_PATCHES:-false}" == "true" ]] && args+=(--channels-last-vision-patches)
+ [[ -n "$INIT_ADAPTER_FROM" ]] && args+=(--init-adapter-from "$INIT_ADAPTER_FROM")
+ [[ "$ANSWER_ONLY_LOGITS" == "false" ]] && args+=(--no-answer-only-logits)
+ 
+diff --git a/script/client.py b/script/client.py
+index 2cbab50..a088873 100644
+--- a/script/client.py
++++ b/script/client.py
+@@ -1,4 +1,4 @@
+-"""OpenRouter image chat using a single API key."""
++"""Image chat over remote APIs or a local inference process."""
+ import base64
+ import io
+ import json
+@@ -13,6 +13,24 @@ DEFAULT_IMAGE_ENCODING = 'jpeg'
+ DEFAULT_RECENT_TURNS = 2
+ DEFAULT_TEMPERATURE = 0.0
+ DEFAULT_MAX_TOKENS = 4096
++DEFAULT_MODELS = {
++    'openrouter': 'qwen/qwen3.8-27b',
++    'openai': 'gpt-6.2-sol',
++    'local': 'Qwen/Qwen3-VL-8B-Instruct',
++}
++DEFAULT_BASE_URLS = {
++    'openrouter': 'https://openrouter.ai/api/v1',
++    'openai': 'https://api.openai.com/v1',
++}
++API_KEY_ENV = {
++    'openrouter': 'OPENROUTER_API_KEY',
++    'openai': 'OPENAI_API_KEY',
++}
++PROVIDER_NAMES = {
++    'openrouter': 'OpenRouter',
++    'openai': 'OpenAI',
++    'local': 'Local Transformers',
++}
+ 
+ 
+ def default_max_tokens(model):
+@@ -24,32 +42,47 @@ CHAT_CONNECTION_MODES = ('separate', 'continuous', 'first-recent')
+ HTTP_TIMEOUT_SECONDS = (15, 600)
+ 
+ 
++class ModelNoFinalAction(RuntimeError):
++    """Inference completed without a final response for the action parser."""
++
++
+ class VisionClient:
+     def __init__(self, model, base_url, keys_file=None, max_tokens=None,
+-                 chat_connection_mode='continuous', chat_recent_turns=DEFAULT_RECENT_TURNS, image_encoding=DEFAULT_IMAGE_ENCODING, jpeg_quality=90, reasoning_effort=DEFAULT_REASONING_EFFORT, system_prompt=None, label_images=False):
++                 chat_connection_mode='continuous', chat_recent_turns=DEFAULT_RECENT_TURNS, image_encoding=DEFAULT_IMAGE_ENCODING, jpeg_quality=90, reasoning_effort=DEFAULT_REASONING_EFFORT, system_prompt=None, label_images=False, *, provider='openrouter', local_socket=None):
+         if chat_connection_mode not in CHAT_CONNECTION_MODES:
+             raise ValueError('Unknown chat connection mode: ' + chat_connection_mode)
+         if chat_recent_turns < 1:
+             raise ValueError('chat_recent_turns must be at least 1')
+-        if keys_file:
+-            keys = json.loads(Path(keys_file).read_text())
+-            if not isinstance(keys, list) or len(keys) != 1:
+-                raise ValueError('--keys-file must contain a JSON list with exactly one API key')
+-            api_key = keys[0]
++        if provider not in PROVIDER_NAMES:
++            raise ValueError('Unknown API provider: ' + provider)
++        self.provider = provider
++        self.provider_name = PROVIDER_NAMES[provider]
++        if provider == 'local':
++            if local_socket is None or keys_file is not None or base_url is not None:
++                raise ValueError('Local inference requires --local-socket and uses no API URL or key')
++            self.local_socket = str(local_socket)
+         else:
+-            api_key = os.environ.get('OPENROUTER_API_KEY')
+-        if not isinstance(api_key, str) or not api_key.strip():
+-            raise ValueError('Provide one nonempty API key via OPENROUTER_API_KEY or --keys-file')
+-        self.api_key = api_key.strip()
++            key_env = API_KEY_ENV[provider]
++            if keys_file:
++                keys = json.loads(Path(keys_file).read_text())
++                if not isinstance(keys, list) or len(keys) != 1:
++                    raise ValueError('--keys-file must contain a JSON list with exactly one API key')
++                api_key = keys[0]
++            else:
++                api_key = os.environ.get(key_env)
++            if not isinstance(api_key, str) or not api_key.strip():
++                raise ValueError(f'Provide one nonempty API key via {key_env} or --keys-file')
++            self.api_key = api_key.strip()
++            self.url = base_url.rstrip('/') + '/chat/completions'
+         if image_encoding not in ('png', 'jpeg') or not 1 <= jpeg_quality <= 100:
+             raise ValueError('Invalid image encoding or JPEG quality')
+         self.image_encoding, self.jpeg_quality = image_encoding, jpeg_quality
+         if reasoning_effort not in ('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'):
+             raise ValueError('Invalid reasoning effort')
+-        self.reasoning_effort = reasoning_effort
++        self.reasoning_effort = None if provider == 'local' else reasoning_effort
+         self.system_prompt = system_prompt
+         self.label_images = label_images
+-        self.model, self.url = model, base_url.rstrip('/') + '/chat/completions'
++        self.model = model
+         max_tokens = default_max_tokens(model) if max_tokens is None else max_tokens
+         if max_tokens <= 0:
+             raise ValueError("max_tokens must be positive")
+@@ -114,11 +147,11 @@ class VisionClient:
+                      'not proof of successful execution. Follow the requested action output format.]')
+             current_message = {**user, 'content': [{'type': 'text', 'text': label}, *user['content']]}
+         messages.append(current_message)
+-        context = {'system_prompt_present': bool(self.system_prompt), 'image_source_labels': self.label_images, 'reasoning_effort': self.reasoning_effort, 'image_encoding': self.image_encoding, 'jpeg_quality': self.jpeg_quality if self.image_encoding == 'jpeg' else None,
++        context = {'api_provider': self.provider, 'system_prompt_present': bool(self.system_prompt), 'image_source_labels': self.label_images, 'reasoning_effort': self.reasoning_effort, 'image_encoding': self.image_encoding, 'jpeg_quality': self.jpeg_quality if self.image_encoding == 'jpeg' else None,
+                    'image_resize': False, 'mode': mode, 'recent_turns': self.chat_recent_turns if mode == 'first-recent' else None,
+                    'history': [self.turn_records[i] for i in selected], 'current': current,
+                    'history_labels_added': mode == 'first-recent',
+-                   'request_kind': 'online' if source == 'online' else 'replay_context_only',
++                   'request_kind': {'online': 'online', 'local': 'local_inference'}.get(source, 'replay_context_only'),
+                    'http_timeout_seconds': {'connect': HTTP_TIMEOUT_SECONDS[0], 'read': HTTP_TIMEOUT_SECONDS[1]} if source == 'online' else None,
+                    'message_count': len(messages),
+                    'image_count': sum(len(r['images']) for r in [*[self.turn_records[i] for i in selected], current])}
+@@ -138,24 +171,40 @@ class VisionClient:
+         self._remember(user, response, record)
+ 
+     def chat(self, prompt, images, *, context_path=None, step_index=None):
++        if self.provider == 'local':
++            return self._chat_local(prompt, images, context_path, step_index)
+         user, messages, record = self._prepare_context(prompt, images, context_path, step_index, 'online')
+-        payload = {'model': self.model, 'messages': messages,
+-                   'max_tokens': self.max_tokens, 'temperature': DEFAULT_TEMPERATURE, 'reasoning': {'effort': self.reasoning_effort}}
++        payload = {'model': self.model, 'messages': messages}
++        if self.provider == 'openai':
++            max_tokens_field = 'max_completion_tokens'
++            payload['reasoning_effort'] = self.reasoning_effort
++        else:
++            max_tokens_field = 'max_tokens'
++            payload['temperature'] = DEFAULT_TEMPERATURE
++            payload['reasoning'] = {'effort': self.reasoning_effort}
++        payload[max_tokens_field] = self.max_tokens
+         for attempt in range(12):
+             start = time.time()
+             try:
+                 response = requests.post(self.url, headers={'Authorization': 'Bearer ' + self.api_key}, json=payload, timeout=HTTP_TIMEOUT_SECONDS)
+             except (requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError) as error:
+                 # Transport errors must not commit or duplicate a conversation turn.
+-                print(f'OpenRouter transport {type(error).__name__}; retry {attempt + 1}/12', flush=True)
++                print(f'{self.provider_name} transport {type(error).__name__}; retry {attempt + 1}/12', flush=True)
+                 time.sleep(min(10, 2 ** attempt))
+                 continue
++            if self.provider == 'openai' and response.status_code == 429:
++                try:
++                    code = response.json().get('error', {}).get('code')
++                except requests.exceptions.JSONDecodeError:
++                    code = None
++                if code in ('credit_balance_exhausted', 'insufficient_quota', 'billing_hard_limit_reached'):
++                    raise RuntimeError(f'OpenAI HTTP 429: {code}')
+             if response.status_code in (429, 500, 502, 503, 504):
+                 time.sleep(min(10, 2 ** attempt))
+                 continue
+             if not response.ok:
+                 detail = response.text.replace(self.api_key, '[redacted]')[:500]
+-                raise RuntimeError(f'OpenRouter HTTP {response.status_code}: {detail}')
++                raise RuntimeError(f'{self.provider_name} HTTP {response.status_code}: {detail}')
+             try:
+                 data = response.json()
+             except requests.exceptions.JSONDecodeError:
+@@ -169,24 +218,64 @@ class VisionClient:
+                                   'response_bytes': len(response.content)}
+                     (Path(context_path).parent / f'api_error_attempt_{attempt + 1:02d}.json').write_text(
+                         json.dumps(diagnostic, indent=2))
+-                print(f'OpenRouter invalid response JSON; attempt {attempt + 1}/12', flush=True)
++                print(f'{self.provider_name} invalid response JSON; attempt {attempt + 1}/12', flush=True)
+                 if attempt < 11:
+                     time.sleep(min(10, 2 ** attempt))
+                 continue
+             if 'error' in data:
+                 detail = str(data['error'].get('message', 'unknown')).replace(self.api_key, '[redacted]')
+-                raise RuntimeError('OpenRouter returned an error: ' + detail)
++                raise RuntimeError(f'{self.provider_name} returned an error: {detail}')
+             if context_path is not None:
+                 # Preserve the model's returned message for diagnosis, not the request or credentials.
+                 (Path(context_path).parent / 'model_message.json').write_text(
+                     json.dumps(data['choices'][0]['message'], ensure_ascii=False, indent=2))
+             text = data['choices'][0]['message']['content']
+-            self.usage.append({'model': data.get('model'), 'id': data.get('id'), 'usage': data.get('usage'), 'seconds': time.time() - start})
++            self.usage.append({'model': data.get('model'), 'id': data.get('id'),
++                               'request_id': response.headers.get('x-request-id'),
++                               'usage': data.get('usage'), 'seconds': time.time() - start})
+             if not text:
+                 print('Empty content; finish reason:', data['choices'][0].get('finish_reason'), flush=True)
+                 self.max_tokens = min(max(self.max_tokens * 2, self.max_tokens + 500), max(8192, self.max_tokens))
+-                payload['max_tokens'] = self.max_tokens
++                payload[max_tokens_field] = self.max_tokens
+                 continue
+             self._remember(user, text, record)
+             return text
+-        raise RuntimeError('OpenRouter temporary errors exhausted retries')
++        raise RuntimeError(f'{self.provider_name} temporary errors exhausted retries')
++
++    def _chat_local(self, prompt, images, context_path, step_index):
++        from multiprocessing.connection import Client
++
++        user, messages, record = self._prepare_context(prompt, images, context_path, step_index, 'local')
++        request = {'model': self.model, 'messages': messages, 'max_tokens': self.max_tokens,
++                   'step_index': step_index}
++        start = time.monotonic()
++        with Client(self.local_socket, family='AF_UNIX') as connection:
++            connection.send_bytes(json.dumps(request).encode())
++            result = json.loads(connection.recv_bytes())
++        if 'error' in result:
++            raise RuntimeError('Local inference failed: ' + result['error'])
++        text = result['content']
++        if context_path is not None:
++            message = {'role': 'assistant', 'content': text}
++            if 'reasoning_content' in result:
++                message['reasoning_content'] = result['reasoning_content']
++                message['reasoning_complete'] = result['reasoning_complete']
++                message['finish_reason'] = result.get('finish_reason')
++                message['usage'] = result['usage']
++            (Path(context_path).parent / 'model_message.json').write_text(
++                json.dumps(message, ensure_ascii=False, indent=2))
++        self.usage.append({
++            'model': self.model,
++            'usage': result['usage'],
++            'seconds': time.monotonic() - start,
++            'backend': result['backend'],
++        })
++        if not text:
++            reason = (
++                'reasoning did not finish before stopping'
++                if result.get('reasoning_complete') is False
++                else 'the model did not emit a final answer'
++            )
++            raise ModelNoFinalAction('Local inference returned empty content: ' + reason)
++        self._remember(user, text, record)
++        return text
+diff --git a/script/construct_scene/assets.py b/script/construct_scene/assets.py
+index 23a0392..a55a248 100644
+--- a/script/construct_scene/assets.py
++++ b/script/construct_scene/assets.py
+@@ -30,6 +30,10 @@ OBJECTS = {
+         "objects/rigid/cucumber/omniobject3d-cucumber_015/Aligned_obj.usd",
+         "TargetCucumber",
+     ),
++    "cube": ObjectSpec(
++        "cube", "objects/rigid/cube/object.usdz", "TargetCube",
++        length_m=0.035, rotation_xyz_deg=(0, 0, 0),
++    ),
+ }
+ 
+ 
+diff --git a/script/construct_scene/base.py b/script/construct_scene/base.py
+index 2e6ffae..9419979 100644
+--- a/script/construct_scene/base.py
++++ b/script/construct_scene/base.py
+@@ -143,11 +143,14 @@ class BaseTaskScene(TabletopScene):
+ 
+         return paper_tcp_pose(self.hand_matrix(), TCP_OFFSET)
+ 
+-    def contacts(self):
+-        return [
+-            float(np.linalg.norm(v.get_contact_force_matrix(dt=1 / 120)))
+-            for v in self.finger_contacts
++    def contacts(self, target_index=None):
++        forces = [
++            view.get_contact_force_matrix(dt=self.world.get_physics_dt())
++            for view in self.finger_contacts
+         ]
++        if target_index is not None:
++            forces = [force[:, target_index, :] for force in forces]
++        return [float(np.linalg.norm(force)) for force in forces]
+ 
+     def step(self, count=1):
+         for _ in range(count):
+@@ -181,6 +184,9 @@ class BaseTaskScene(TabletopScene):
+     def evaluate(self):
+         raise NotImplementedError
+ 
++    def instruction_for_step(self, instruction, index):
++        return instruction
++
+     def after_prepare(self):
+         """Optional task-specific metadata/initial observation hook."""
+ 
+diff --git a/script/construct_scene/pick_place.py b/script/construct_scene/pick_place.py
+index 5ff20f8..b9d578c 100644
+--- a/script/construct_scene/pick_place.py
++++ b/script/construct_scene/pick_place.py
+@@ -485,7 +485,7 @@ class PickPlaceScene(BaseTaskScene):
+ 
+     def task_sample(self):
+         p, q = self.grasp_object.pose()
+-        forces = self.contacts()
++        forces = self.contacts(0)
+         lift = float(p[2] - self.initial_object[2])
+         self.max_lift = max(self.max_lift, lift)
+         if min(forces) > 0.1 and lift > 0.035:
+diff --git a/script/notes/position_randomization_README.txt b/script/notes/position_randomization_README.txt
+index d3d685a..c0a5df7 100644
+--- a/script/notes/position_randomization_README.txt
++++ b/script/notes/position_randomization_README.txt
+@@ -11,7 +11,7 @@ If enabled without a seed, a 64-bit seed is generated and saved.
+ The seed controls layout sampling, not simulator/GPU numerical determinism.
+ 
+ Example, preview only (no model request), from the EASG directory:
+-./python.sh script/run.py --headless --task pick_place --object banana --observe-only --position-randomization --position-seed 42 --prompt-template script/prompt/prompt.txt --output output/banana_random_seed42_preview
++./python.sh script/run.py --headless --task pick_place --object banana --observe-only --position-randomization --position-seed 42 --prompt-template script/prompt/prompt.txt
+ For other foods, use --object cucumber or --object carrot. For actual experiments, add these two layout
+ flags to the established experiment command; model, reasoning, temperature and
+ other experiment settings are independent of this feature.
+diff --git a/script/replay.py b/script/replay.py
+index 0d69e3f..25a5d12 100644
+--- a/script/replay.py
++++ b/script/replay.py
+@@ -45,10 +45,10 @@ def replay_parser():
+ 
+ 
+ def validate_source(parser, args):
+-    if args.resume_from and args.resume_from.resolve() == args.output.resolve():
+-        parser.error("--output must differ from --resume-from")
+     prior_frame = TCP_FRAME
+     if args.resume_from:
++        if args.output is not None and args.resume_from.resolve() == args.output.resolve():
++            parser.error("--output must differ from --resume-from")
+         if not args.resume_from.is_dir():
+             parser.error("--resume-from must be an existing run directory")
+         config_path = args.resume_from / "run_config.json"
+@@ -69,6 +69,12 @@ def validate_source(parser, args):
+             )
+         if prior_task != args.task:
+             parser.error("--task must match the saved run")
++        if prior_config.get("book_occlusion") != args.book_occlusion:
++            parser.error("--book-occlusion must match the saved run")
++        if prior_config.get("book_side_grasp_hint", False) != args.book_side_grasp_hint:
++            parser.error("--book-side-grasp-hint must match the saved run")
++        if args.task == "grasp" and prior_config.get("object") != args.object:
++            parser.error("--object must match the saved grasp task")
+         if args.task == "pick_place":
+             if (
+                 prior_config.get("object") != args.object
+@@ -133,7 +139,8 @@ def replay_actions(args, scene, client, prior_frame):
+         print("Replaying saved VLM action:", prior.name, flush=True)
+         replay_folder = args.output / prior.name
+         replay_info, replay_images = capture(scene, replay_folder)
+-        replay_prompt = prompt_for(scene, replay_info, args.instruction)
++        instruction = scene.instruction_for_step(args.instruction, start_index)
++        replay_prompt = prompt_for(scene, replay_info, instruction)
+         (replay_folder / "prompt.txt").write_text(replay_prompt)
+         # Preserve the original response, but store actions in the current frame.
+         shutil.copy2(prior / "response.txt", replay_folder / "response.txt")
+diff --git a/script/run.py b/script/run.py
+index 78d0844..1645121 100644
+--- a/script/run.py
++++ b/script/run.py
+@@ -1,15 +1,17 @@
+ """Closed-loop VLMasAM on EASG. No scripted grasp trajectory or object-pose oracle."""
+ 
+ import json
+-from datetime import datetime, timezone
+ from contextlib import contextmanager
+ from pathlib import Path
+-from settings import PROJECT_ROOT, add_position_arguments, position_config_from_args
++from settings import add_position_arguments, position_config_from_args
++from output_paths import default_run_directory
+ from simulation import arguments, start_app
+ from settings import config_from_args
+ from client import (
+     CHAT_CONNECTION_MODES,
+     VisionClient,
++    DEFAULT_BASE_URLS,
++    DEFAULT_MODELS,
+     DEFAULT_REASONING_EFFORT,
+     DEFAULT_IMAGE_ENCODING,
+     DEFAULT_RECENT_TURNS,
+@@ -57,15 +59,14 @@ def execute(scene, motion):
+ 
+ def build_parser():
+     parser = arguments(__doc__)
+-    parser.set_defaults(output=None)
+     parser.add_argument(
+-        "--task", choices=["pick_place", "close_laptop"], default="pick_place"
++        "--task", choices=["pick_place", "grasp", "close_laptop", "close_drawer"], default="pick_place"
+     )
+     parser.add_argument(
+         "--object",
+         choices=tuple(OBJECTS),
+         default="banana",
+-        help="Object for pick_place (default banana)",
++        help="Object for pick_place or grasp (default banana)",
+     )
+     parser.add_argument(
+         "--target",
+@@ -77,6 +78,16 @@ def build_parser():
+         "--instruction",
+         help="Override the language instruction; evaluation remains task-specific",
+     )
++    parser.add_argument(
++        "--book-occlusion",
++        choices=["place-banana", "switch-to-book"],
++        help="Partially cover the banana with the original book, optionally switching tasks after a 6 cm grasped lift",
++    )
++    parser.add_argument(
++        "--book-side-grasp-hint",
++        action="store_true",
++        help="After switching to the book task, suggest pinching the book from the side",
++    )
+     parser.add_argument(
+         "--system-prompt",
+         type=Path,
+@@ -93,7 +104,11 @@ def build_parser():
+         default=PROMPT_PATH,
+         help="Prompt template to snapshot for this run",
+     )
+-    parser.add_argument("--model", default="qwen/qwen3.8-27b")
++    parser.add_argument("--provider", choices=tuple(DEFAULT_MODELS), default="openrouter")
++    parser.add_argument(
++        "--local-socket", type=Path, help="Unix socket of the local Transformers inference worker"
++    )
++    parser.add_argument("--model", help="Override the provider's default model")
+     parser.add_argument(
+         "--reasoning-effort",
+         choices=["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+@@ -106,7 +121,7 @@ def build_parser():
+         default=DEFAULT_MAX_TOKENS,
+         help="Response budget including reasoning; default 4096",
+     )
+-    parser.add_argument("--base-url", default="https://openrouter.ai/api/v1")
++    parser.add_argument("--base-url", help="Override the selected provider's API base URL")
+     parser.add_argument(
+         "--keys-file",
+         type=Path,
+@@ -137,20 +152,33 @@ def build_parser():
+ 
+ 
+ def configure_args(parser, args):
+-    if args.output is None:
+-        label = args.object if args.task == "pick_place" else "laptop"
+-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+-        args.output = PROJECT_ROOT / "output" / f"{args.task}-{label}-{stamp}"
+-    if args.task == "close_laptop" and args.target is not None:
++    if args.model is None:
++        args.model = DEFAULT_MODELS[args.provider]
++    if args.provider == "local":
++        if args.base_url is not None or args.keys_file is not None:
++            parser.error("--provider local uses a Unix socket and does not accept an API URL or key")
++        if args.local_socket is None and not (args.observe_only or getattr(args, "replay_only", False)):
++            parser.error("--provider local requires --local-socket")
++    elif args.local_socket is not None:
++        parser.error("--local-socket requires --provider local")
++    elif args.base_url is None:
++        args.base_url = DEFAULT_BASE_URLS[args.provider]
++    if args.task != "pick_place" and args.target is not None:
+         parser.error("--target is only supported by pick_place")
+     if args.task == "pick_place" and args.target is None:
+         args.target = "plate_white"
+     args.scene_config = config_from_args(parser, args)
+     args.position_config = position_config_from_args(parser, args)
+-    if args.position_config is not None and args.task == "close_laptop":
++    if args.position_config is not None and args.task != "pick_place":
+         parser.error(
+-            "position randomization requires a pick/place object and goal; close_laptop is not supported"
++            "position randomization requires a pick/place object and goal"
+         )
++    if args.book_occlusion and (
++        args.task != "pick_place" or args.object != "banana" or args.position_config is not None
++    ):
++        parser.error("--book-occlusion requires pick_place with the banana at its fixed initial position")
++    if args.book_side_grasp_hint and args.book_occlusion != "switch-to-book":
++        parser.error("--book-side-grasp-hint requires --book-occlusion switch-to-book")
+     try:
+         template = load_prompt(
+             args.prompt_template, args.scene_config, system_path=args.system_prompt
+@@ -163,21 +191,66 @@ def configure_args(parser, args):
+     if args.max_tokens <= 0:
+         parser.error("--max-tokens must be positive")
+     if args.instruction is None:
+-        args.instruction = (
+-            "Close the laptop lid completely, then withdraw the robot hand."
+-            if args.task == "close_laptop"
+-            else make_target(args.target).describe_instruction(args.object)
+-        )
++        if args.task == "close_laptop":
++            args.instruction = "Close the laptop lid completely, then withdraw the robot hand."
++        elif args.task == "close_drawer":
++            args.instruction = "Push the drawer closed."
++        elif args.task == "grasp":
++            args.instruction = (
++                f"Grasp the {args.object} with both fingers, lift it more than 6 cm above "
++                "its starting position, and keep holding it there for at least half a second."
++            )
++        else:
++            args.instruction = make_target(args.target).describe_instruction(args.object)
+     return template
+ 
+ 
++def output_task(args):
++    if args.task == "grasp":
++        return f"grasp_{args.object}"
++    if args.task != "pick_place":
++        return args.task
++    task = f"pick_place_{args.object}"
++    if args.book_occlusion == "place-banana":
++        task = "occluded_banana_place"
++    elif args.book_occlusion == "switch-to-book":
++        task = "occluded_banana_switch_book"
++        if args.book_side_grasp_hint:
++            task += "_side_hint"
++    if args.target != "plate_white":
++        task += f"_to_{args.target}"
++    return task
++
++
+ def create_task_scene(app, assets, args, **scene_options):
++    if args.task == "close_drawer":
++        from construct_scene.drawer import DrawerScene
++
++        return DrawerScene(app, assets, **scene_options)
+     if args.task == "close_laptop":
+         from construct_scene.laptop import LaptopScene
+ 
+         return LaptopScene(app, assets, **scene_options)
++    if args.book_occlusion:
++        from construct_scene.occluded_banana import OccludedBananaScene
++
++        return OccludedBananaScene(
++            app,
++            assets,
++            placement_target=make_target(args.target),
++            switch_to_book=args.book_occlusion == "switch-to-book",
++            book_side_grasp_hint=args.book_side_grasp_hint,
++            **scene_options,
++        )
+     from construct_scene.pick_place import PickPlaceScene, RigidGraspObject
+ 
++    if args.task == "grasp":
++        from construct_scene.grasp import GraspScene
++
++        return GraspScene(
++            app, assets, grasp_object=RigidGraspObject(OBJECTS[args.object]), **scene_options
++        )
++
+     return PickPlaceScene(
+         app,
+         assets,
+@@ -204,8 +277,22 @@ def simulation_session(args, template, *, use_client=True, metadata=None):
+             reasoning_effort=args.reasoning_effort,
+             system_prompt=template.system,
+             label_images=args.label_images,
++            provider=args.provider,
++            local_socket=args.local_socket,
+         )
+     )
++    if args.output is None:
++        if client is not None:
++            group = args.model
++        elif (metadata or {}).get("mode") == "local_physics_diagnostic":
++            group = "physics_diagnostics"
++        elif getattr(args, "resume_from", None):
++            group = "action_replays"
++        else:
++            group = "scene_observations"
++        args.output = default_run_directory(group, output_task(args), model_run=client is not None)
++        args.output.mkdir(parents=True, exist_ok=False)
++    print(f"Output: {args.output.resolve()}", flush=True)
+     app = start_app(args)
+     scene = None
+     try:
+@@ -255,12 +342,15 @@ def simulation_session(args, template, *, use_client=True, metadata=None):
+                         else "pick_place_plate_vertices75_no_margin_v4"
+                     )
+                     if args.task == "pick_place"
+-                    else "close_laptop_v1",
++                    else f"{args.task}_v1",
+                     "schema_version": 3,
+-                    "object": args.object if args.task == "pick_place" else None,
++                    "object": args.object if args.task in ("pick_place", "grasp") else None,
+                     "goal_asset": args.target if args.task == "pick_place" else None,
+-                    "temperature": DEFAULT_TEMPERATURE,
++                    "temperature": DEFAULT_TEMPERATURE if args.provider != "openai" else None,
+                     "task": args.task,
++                    **({"book_occlusion": args.book_occlusion} if args.book_occlusion else {}),
++                    **({"book_side_grasp_hint": True} if args.book_side_grasp_hint else {}),
++                    "api_provider": args.provider,
+                     "model": args.model,
+                     "base_url": args.base_url,
+                     "instruction": args.instruction,
+@@ -273,7 +363,7 @@ def simulation_session(args, template, *, use_client=True, metadata=None):
+                     "image_encoding": args.image_encoding,
+                     "jpeg_quality": 90 if args.image_encoding == "jpeg" else None,
+                     "image_resize": False,
+-                    "reasoning_effort": args.reasoning_effort,
++                    "reasoning_effort": None if args.provider == "local" else args.reasoning_effort,
+                     "max_tokens": args.max_tokens,
+                     "physics_dt": 1 / 120,
+                     "tcp_offset_m": TCP_OFFSET,
+@@ -302,14 +392,15 @@ def run_loop(args, scene, client, *, start_index=1):
+     for index in range(start_index, args.max_task_steps + 1):
+         if (args.output / "STOP").exists():
+             print(
+-                "Trial stopped by output/STOP; saving current physical state.",
++                f"Trial stopped by {args.output / 'STOP'}; saving current physical state.",
+                 flush=True,
+             )
+             capture(scene, args.output / "final")
+             break
+         folder = args.output / f"step_{index:03d}"
+         info, images = capture(scene, folder)
+-        prompt = prompt_for(scene, info, args.instruction)
++        instruction = scene.instruction_for_step(args.instruction, index)
++        prompt = prompt_for(scene, info, instruction)
+         (folder / "prompt.txt").write_text(prompt)
+         if args.observe_only:
+             break
+diff --git a/script/simulation.py b/script/simulation.py
+index bc11cf8..3e28c56 100644
+--- a/script/simulation.py
++++ b/script/simulation.py
+@@ -30,7 +30,14 @@ def arguments(description, *, demo=False):
+         default=0,
+         help="GPU index for rendering and physics (0-7 on eight-GPU DLC workers)",
+     )
+-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "output")
++    parser.add_argument(
++        "--output",
++        type=Path,
++        default=PROJECT_ROOT / "output" if demo else None,
++        help=("Exact output directory" if demo else
++              "Exact run directory (defaults under output/models/<model>/<task> "
++              "for inference or output/<run type>/<task> for simulation-only runs)"),
++    )
+     parser.add_argument(
+         "--path-tracing", action="store_true", help="Slower, higher quality rendering"
+     )

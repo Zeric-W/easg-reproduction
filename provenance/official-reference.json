@@ -1,0 +1,8 @@
+{
+  "branch": "official",
+  "step": null,
+  "epoch": null,
+  "sha256": "f402efcd747fd9d8926eb0d26cabd939587b3692a9e88cf5e319d6c2194e322b",
+  "source": "/data/wjy/EASG/output/models/Qwen3.5-0.8B/libero_spatial_official_480_20261207/adapter",
+  "timestamp": "2026-12-08T01:04:56.628799+00:00"
+}

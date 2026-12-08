@@ -1,0 +1,14 @@
+﻿path,bytes,sha256,regular_members,contents,cross_volume_at_source
+assets/evaluation/historical-frame-15600.tar.zst,5265255874,3f00315f2c6608f573c2f80da953cf80efcd0892a340c472adbe44fda8dc600e,27727,开源实现本地训练 15600 步的历史评测和本地适配器快照,False
+assets/evaluation/historical-tcp-79300.tar.zst,6621622163,32cc8c7b3db57bdacde217b2058e6bd4889db1229e3c8c15c75cfb6f728f2eb7,34852,论文动作实现本地训练 79300 步的历史评测和本地适配器快照,False
+assets/evaluation/libero-controls.tar.zst,1061515,10d92f273138d11a0624419137c8ecb782d23e0a9ab8f18ed665f5b3c6e490d8,60,早期 LIBERO Spatial/Goal 控制试跑和官方后端单局核查,False
+assets/evaluation/libero-upstream.tar.zst,245892163,40a6212074dd53932c56b510bff3148a2fa254fecf730e2cdd622dbedc219aed,1116,LIBERO 固定提交的完整跟踪文件（含控制环境、BDDL、初始态和资产）,False
+assets/evaluation/rollouts-frame.tar.zst,5557357812,25a8f44ca82e21516a68f2742a625b54ab4d77a756e5efcda9fd356f4b674c57,28686,本地开源实现 136220 步的 480 局 LIBERO 与 16 次 Isaac,True
+assets/evaluation/rollouts-official.tar.zst,4795354296,e10c3f7d531ca4967637ba136a97d98086c42bd1ffefe1e89e96abafa98854ac,25668,官方发布权重的 480 局 LIBERO 与 16 次 Isaac 观测、动作和结果,True
+assets/evaluation/rollouts-tcp.tar.zst,6112296173,5da363e708f2908d20b094da404c5c959403f856e449fe10e1e7a7e578279542,30886,本地论文动作实现 136220 步的 480 局 LIBERO 与 16 次 Isaac,True
+assets/evaluation/scene-assets.tar.zst,186153830,365e88805bc948ddebad1331e59f399c2379b78d0f17909064d02247cccb7665,104,实际使用的 Isaac 场景资产与上游示例素材,False
+assets/evaluation/zero-shot-08b-baseline.tar.zst,2942407526,3d47fb31a3ea28ea46337c17bdd6de669a1161aaa219aec96b290ea11f852c9a,14578,0.8B 基座原三图，8 个任务 × 4 种设置,False
+assets/evaluation/zero-shot-history.tar.zst,4754757096,aa38740eb2896e09fe0c4c2dfed9757d457a3024e7b18c0164da08022b27f930,22258,云端/本地早期逐步试验、物理对照、动作回放和场景观测,True
+assets/models/local-lora.tar.zst,830644237,236530f7d41525d0b0669eb374712d6c9e6537a91249d6b401525b454acdcdc5,144,11 个本地训练适配器及仍存的训练状态,False
+assets/training/spatial-raw.tar.zst,1700492304,b2facf8b0acd240ac4e83d4eee87f62f7054bdcfc3053b77aa7d15fa47e44f8c,10,10 个原始 HDF5，500 段 LIBERO 示范,False
+assets/training/spatial-sft.tar.zst,2614080244,9aca1ddb3b20ac77294f61053bf94fd93fc61dcd447415ea75ead386f6b08c4a,124504,两份完整训练标签和共享的 124500 张图像,False

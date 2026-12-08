@@ -1,0 +1,112 @@
+[
+  {
+    "branch": "frame",
+    "run": "lora70",
+    "step": 136200,
+    "adapter": "frame/lora70/checkpoint-136200/adapter_model.safetensors",
+    "sha256": "3058406436ca40044ac98ca5ea93b52f7a58ee07c8d8a6a73df37e879d0bdc59",
+    "source": "libero-finetune/outputs/libero_spatial_lora70/checkpoint-136200",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "frame",
+    "run": "lora70",
+    "step": 136220,
+    "adapter": "frame/lora70/checkpoint-136220/adapter_model.safetensors",
+    "sha256": "519b388fa0b19910575113f0812ead8e7e3668db881159423fac1ebda1788284",
+    "source": "libero-finetune/outputs/libero_spatial_lora70/checkpoint-136220",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "frame",
+    "run": "pilot",
+    "step": 20,
+    "adapter": "frame/pilot/checkpoint-20/adapter_model.safetensors",
+    "sha256": "a6f1d74b68f14bab5fbaf3794f30df9ed6dd8a075c70c3dac8af41c614e2e415",
+    "source": "libero-finetune/outputs/libero_spatial_pilot20/checkpoint-20",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "frame",
+    "run": "smoke",
+    "step": 2,
+    "adapter": "frame/smoke/checkpoint-2/adapter_model.safetensors",
+    "sha256": "b505b4033ad45842464778fd09d5086a78d2412c555d48e17542ec5c0d6eba53",
+    "source": "libero-finetune/outputs/smoke_spatial/checkpoint-2",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "frame",
+    "run": "lora70",
+    "step": 10200,
+    "adapter": "frame/lora70/checkpoint-10200/adapter_model.safetensors",
+    "sha256": "100d585455ee11c99d298426bde07e45fc1f05989f89bd5963722032d33b6497",
+    "source": "output/training/libero_spatial_lora70/eval_snapshots/checkpoint-10200",
+    "optimizer": false,
+    "trainer_state": true
+  },
+  {
+    "branch": "frame",
+    "run": "lora70",
+    "step": 15600,
+    "adapter": "frame/lora70/checkpoint-15600/adapter_model.safetensors",
+    "sha256": "f4ba105b6c6aa0042731ddc7fd3e2d70ef2ebc8d9e026b000515222a7216cde8",
+    "source": "output/training/libero_spatial_lora70/eval_snapshots/checkpoint-15600",
+    "optimizer": false,
+    "trainer_state": true
+  },
+  {
+    "branch": "tcp",
+    "run": "lora70",
+    "step": 136200,
+    "adapter": "tcp/lora70/checkpoint-136200/adapter_model.safetensors",
+    "sha256": "a093295d4d4dfa93b9f07fe0bb4fe3f029a3a0a729e83a37a84df3cf6386408d",
+    "source": "libero-finetune-easg/outputs/libero_spatial_lora70/checkpoint-136200",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "tcp",
+    "run": "lora70",
+    "step": 136220,
+    "adapter": "tcp/lora70/checkpoint-136220/adapter_model.safetensors",
+    "sha256": "83de51faf4b0089383989a982bf5da1d8ce0e866b22d7669749d80653d331d94",
+    "source": "libero-finetune-easg/outputs/libero_spatial_lora70/checkpoint-136220",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "tcp",
+    "run": "pilot",
+    "step": 20,
+    "adapter": "tcp/pilot/checkpoint-20/adapter_model.safetensors",
+    "sha256": "37b66592f54aa83621cb17870ea388f3dec70ab98824ca9a677b348618d58776",
+    "source": "libero-finetune-easg/outputs/libero_spatial_pilot20/checkpoint-20",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "tcp",
+    "run": "smoke",
+    "step": 2,
+    "adapter": "tcp/smoke/checkpoint-2/adapter_model.safetensors",
+    "sha256": "e0660ea80eeb18bca5c8fff44e8890d63e3a6ab7a7a2fec928d7fa15f6b7e541",
+    "source": "libero-finetune-easg/outputs/smoke_spatial/checkpoint-2",
+    "optimizer": true,
+    "trainer_state": true
+  },
+  {
+    "branch": "tcp",
+    "run": "lora70",
+    "step": 79300,
+    "adapter": "tcp/lora70/checkpoint-79300/adapter_model.safetensors",
+    "sha256": "e915ebc36a1ac7715ed4344d1ed391c392618f0709b7563bee1c3a33927b5800",
+    "source": "output/training/libero_spatial_lora70/eval_snapshots/tcp-checkpoint-79300",
+    "optimizer": false,
+    "trainer_state": true
+  }
+]

@@ -1,0 +1,7 @@
+Use the current camera images and measured gripper opening. Return exactly one signed pipe-format action. The task is to put the banana on the white plate.
+
+The saved run dropped the banana after step 15. In the first live turn, step 16, reopen with a stationary action: 0|+0.00,+0.00,+0.00,+0.00|+0.00,+0.00,+1.00,+0.00|+1.00. Then regrasp from the banana's current location using the latest images.
+
+The wrist camera is offset from the tool center point (TCP). When there is clearance above the workmat, use the tip of the blue +Z segment on the object/workmat plane as the reference for lateral alignment. The crosshair at the base of the blue segment is the origin at TCP depth. Keep the jaws open during lateral corrections and approach. Aim to grip the banana around the middle of its body, clear of both tips. When near the banana, use small corrections and keep clearance above the workmat.
+
+After each close action, lift along -Z and check the two cameras. A closed jaw or a lift command alone is insufficient to confirm retention. If the banana stays on or returns to the table while the gripper moves up, reopen on the next turn and realign. Repeat the approach and grasp as needed. Keep a secure grasp during transport, lower over the plate before opening, and use task_state=1 only when the banana is resting on the plate. Each translation is at most 6 cm.

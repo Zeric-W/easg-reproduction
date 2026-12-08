@@ -1,0 +1,19 @@
+[Unit]
+Description=Full EASG TCP vs Frame reproduction at optimizer step 136220
+StartLimitIntervalSec=0
+[Service]
+Type=exec
+WorkingDirectory=/data/wjy/EASG
+Environment=PATH=/home/dex/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=OMP_NUM_THREADS=4
+Environment=MKL_NUM_THREADS=4
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/dex/miniconda3/bin/python /home/dex/easg-evaluation-archives/libero_spatial_tcp_frame_136220/protocol/pipeline.py
+Restart=on-failure
+RestartSec=90
+TimeoutStopSec=50
+StandardOutput=append:/home/dex/easg-evaluation-archives/libero_spatial_tcp_frame_136220/pipeline.log
+StandardError=inherit
+[Install]
+WantedBy=default.target

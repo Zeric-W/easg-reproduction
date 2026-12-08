@@ -1,0 +1,115 @@
+{
+  "format": "vlmasam_dual_arm_multimodal_sft_single_step_v3",
+  "created_at_utc": "2026-12-04T03:02:24.279174+00:00",
+  "source": "LIBERO HDF5 demonstrations",
+  "tasks": [
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 5068,
+      "sample_count": 5068
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl from table center and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 5882,
+      "sample_count": 5882
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 7479,
+      "sample_count": 7479
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl next to the cookie box and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 6312,
+      "sample_count": 6312
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl next to the plate and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 5963,
+      "sample_count": 5963
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl next to the ramekin and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 6707,
+      "sample_count": 6707
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl on the cookie box and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 5052,
+      "sample_count": 5052
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl on the ramekin and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 5796,
+      "sample_count": 5796
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl on the stove and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 7111,
+      "sample_count": 7111
+    },
+    {
+      "source_hdf5": "/data/wjy/EASG/output/setup/libero-demos/libero_spatial/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate_demo.hdf5",
+      "task_slug": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "instruction": "pick up the black bowl on the wooden cabinet and place it on the plate",
+      "demo_count": 50,
+      "source_frame_count": 6880,
+      "sample_count": 6880
+    }
+  ],
+  "source_frame_count": 62250,
+  "sample_count": 62250,
+  "frame_stride": 1,
+  "alignment": "next",
+  "include_terminal_no_op": true,
+  "image_order": [
+    "agentview",
+    "eye_in_hand"
+  ],
+  "prompt_state_inputs": [
+    "current_gripper_openness",
+    "current_ee_position_m",
+    "current_ee_axis_angle_rad"
+  ],
+  "image_format": "png",
+  "image_orientation": "auto",
+  "action_step_count": 1,
+  "action_separator": ";",
+  "action_coordinate_frame": "robosuite_base_frame",
+  "translation_unit": "centimeters",
+  "rotation_parameterization": "axis_angle_vector_degrees",
+  "gripper_parameterization": "0_closed_1_open",
+  "prompt_template": "/data/wjy/EASG/libero-finetune/prompt.txt",
+  "conversion": {
+    "translation": "normalized OSC input scaled by controller output limits, then meters to centimeters",
+    "rotation": "normalized OSC input scaled to axis-angle radians, then converted to degrees",
+    "gripper": "LIBERO -1=open,+1=close mapped to 1=open,0=closed"
+  }
+}

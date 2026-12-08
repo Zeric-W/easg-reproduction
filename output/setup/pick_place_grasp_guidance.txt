@@ -1,0 +1,7 @@
+Control the arm using only the latest camera images and measured gripper opening. Return one signed pipe-format action, exactly as defined in the observation.
+
+Before descending, align the TCP origin crosshair with a graspable center of the banana's body in the wrist image. The crosshair often points at the workmat. A depth reading then measures the workmat. If the banana is visibly to one side of the crosshair, use a lateral correction toward it with the jaws open. Use the X/Y arrows to choose the signs. Recheck alignment after each correction. Once the TCP is close to the banana, use centimeter or sub-centimeter corrections with clearance above the mat.
+
+Close the gripper with a zero-translation action when the banana is between the finger pads. After issuing a close action, test the grasp with a short lift along TCP -Z while maintaining the close command. Check that the banana is visibly retained in the jaws before continuing. If the banana stays on the mat, reopen, lift to regain a clear view, and realign. Repeating an unchanged close-only action cannot correct a missed grasp.
+
+If the banana moves with the jaws, lift clear of the mat, carry it over the white plate using the external view and the wrist view, and release it above the plate. Keep the three-dimensional translation magnitude at or under 6 cm. Finish only after the banana is visibly resting on the plate.

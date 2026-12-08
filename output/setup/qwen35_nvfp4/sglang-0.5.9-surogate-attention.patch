@@ -1,0 +1,40 @@
+--- a/python/sglang/srt/models/qwen3_5.py
++++ b/python/sglang/srt/models/qwen3_5.py
+@@ -319,11 +319,7 @@
+         self.config = config
+         self.layer_id = layer_id
+ 
+-        linear_attn_quant_config = (
+-            None
+-            if quant_config and quant_config.get_name() == "modelopt_fp4"
+-            else quant_config
+-        )
++        linear_attn_quant_config = quant_config
+         self.linear_attn = Qwen3_5GatedDeltaNet(
+             config, layer_id, linear_attn_quant_config, alt_stream, prefix
+         )
+@@ -464,11 +460,7 @@
+             dtype=torch.get_default_dtype(),
+         )
+ 
+-        attn_quant_config = (
+-            None
+-            if quant_config and quant_config.get_name() == "modelopt_fp4"
+-            else quant_config
+-        )
++        attn_quant_config = quant_config
+ 
+         self.qkv_proj = QKVParallelLinear(
+             config.hidden_size,
+@@ -1106,7 +1098,10 @@
+                 param = params_dict[name]
+ 
+                 weight_loader = getattr(param, "weight_loader", default_weight_loader)
+-                weight_loader(param, loaded_weight)
++                try:
++                    weight_loader(param, loaded_weight)
++                except Exception as error:
++                    raise RuntimeError(f"Loading {name}: target={tuple(param.shape)} source={tuple(loaded_weight.shape)}") from error
+             loaded_params.add(name)
+         return loaded_params
+ 

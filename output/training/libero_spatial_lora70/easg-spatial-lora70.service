@@ -1,0 +1,16 @@
+[Unit]
+Description=Qwen3.5-0.8B LoRA on LIBERO-Spatial, base frame then EASG TCP
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+WorkingDirectory=/data/wjy/EASG
+ExecStart=/usr/bin/python3 /data/wjy/EASG/output/training/libero_spatial_lora70/run.py
+Restart=on-failure
+RestartSec=120
+TimeoutStopSec=45
+StandardOutput=append:/data/wjy/EASG/output/training/libero_spatial_lora70/sequence.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target
