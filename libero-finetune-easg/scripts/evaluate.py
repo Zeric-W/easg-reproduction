@@ -23,7 +23,7 @@ from typing import Any, Iterable
 
 
 from tcp_action import SCHEMA, TcpAction, tcp_to_base
-from wrist_view import AXES_HINT, draw_axes, live_projection
+from wrist_view import COMPASS_VIEW, WRIST_VIEWS, draw_axes, live_projection, view_prompt
 from action_grammar import ActionTokenGrammar
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -425,7 +425,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path,
                         help="Exact run directory (default: outputs/eval/<benchmark>/<UTC timestamp>)")
     parser.add_argument("--benchmark", default="libero_spatial")
-    parser.add_argument("--wrist-view", choices=("raw", "tcp-axes"),
+    parser.add_argument("--wrist-view", choices=WRIST_VIEWS,
                         help="Wrist input (default: read from trained adapter metadata)")
     parser.add_argument("--episodes-per-task", type=int, default=16)
     parser.add_argument("--start-state-index", type=int, default=0)
@@ -454,7 +454,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--save-input-images", action="store_true", help="Save per-step policy input images")
     args = parser.parse_args()
     if args.adapter_path is None:
-        suffix = "_tcp_axes" if args.wrist_view == "tcp-axes" else ""
+        suffix = {"tcp-axes": "_tcp_axes", "tcp-compass-two": "_tcp_compass_two", COMPASS_VIEW: "_tcp_compass_three"}.get(args.wrist_view, "")
         args.adapter_path = PROJECT_ROOT / "outputs" / (args.benchmark + suffix)
     if args.wrist_view is None and not args.model_worker:
         metadata = resolve_adapter_path(args.adapter_path) / "finetune_metadata.json"
@@ -522,18 +522,24 @@ def run_episode(
             agent_image = vertically_flipped_rgb(obs, "agentview_image")
             wrist_image = vertically_flipped_rgb(obs, "robot0_eye_in_hand_image")
             prompt, robot_state = render_prompt(prompt_template, instruction, obs)
-            if args.wrist_view == "tcp-axes":
+            policy_images = [agent_image, wrist_image]
+            if args.wrist_view != "raw":
                 basis = tcp_to_base(robot_state["eef_axis_angle_rad"])
                 height, width = wrist_image.shape[:2]
                 projection = live_projection(env, basis, width, height)
-                wrist_image = np.asarray(draw_axes(Image.fromarray(wrist_image), projection))
-                prompt += AXES_HINT
+                annotated = np.asarray(draw_axes(Image.fromarray(wrist_image), projection))
+                policy_images = [agent_image, annotated]
+                if args.wrist_view == COMPASS_VIEW:
+                    policy_images.append(wrist_image)
+                prompt = view_prompt(prompt, args.wrist_view)
             if video_writer is not None:
-                video_writer.append_data(np.concatenate([agent_image, wrist_image], axis=1))
+                video_writer.append_data(np.concatenate(policy_images, axis=1))
             if args.save_input_images:
                 Image.fromarray(agent_image).save(images_dir / f"step_{step:04d}_agentview.png", compress_level=1)
-                Image.fromarray(wrist_image).save(images_dir / f"step_{step:04d}_eye_in_hand.png", compress_level=1)
-            response = policy.predict(prompt, [agent_image, wrist_image])
+                Image.fromarray(policy_images[-1]).save(images_dir / f"step_{step:04d}_eye_in_hand.png", compress_level=1)
+                if args.wrist_view == COMPASS_VIEW:
+                    Image.fromarray(policy_images[1]).save(images_dir / f"step_{step:04d}_wrist_compass.png", compress_level=1)
+            response = policy.predict(prompt, policy_images)
             parse_error = None
             try:
                 parsed = TcpAction.parse(response["prediction"].strip())

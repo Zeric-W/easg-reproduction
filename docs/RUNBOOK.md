@@ -87,3 +87,29 @@ tar --zstd -xf "$STAGE/assets/evaluation/libero-upstream.tar.zst" -C "$WORK/libe
 阶段页只依赖同一交付目录中的数据与视频。Python 安装 markdown-it-py 后，用 python repository/visualization/stage_view.py STAGE 生成 reports/stage.html 及小型阅览包。成品可直接用浏览器打开。
 
 等步对比的完整网页构建器在 [visualization/offline](../visualization/offline)。其输入是保留原层级的 EASG 工作树、两份展开的训练数据、原始各模型输出和配对试验目录。设置 EASG_ROOT 为原布局的工作树，EASG_REPORT_RUN 为配对试验目录，EASG_CJK_FONT 指向 NotoSansCJKsc-Regular.otf。先将 offline 源码复制到可写目录，再运行 build.py、pack.py。依赖 numpy、matplotlib、Pillow、fontTools、markdown-it-py、beautifulsoup4 和 markdownify。qa.py 接受生成的 site 目录，用 Playwright 的本地 Chromium（或 EASG_CHROMIUM 路径）检查离线交互和媒体。历史页面随包另附可直接使用的离线 ZIP。
+
+## 12 月 9 日补充实验
+
+本机 `EASG/output/models/Qwen3.5-0.8B/` 下有三个独立结果目录。
+
+| 目录 | 内容 |
+|---|---|
+| `libero_spatial_tcp_compass_three_a800_20261208` | 三图组的最终 adapter、480 局 LIBERO、8 局 Isaac、8 段 Isaac 视频、逐步输入 token 核查 |
+| `libero_spatial_tcp_compass_two_a800_20261209` | 修正双图组的最终 adapter、480 局 LIBERO、8 局 Isaac。每个 Isaac 任务有一段视频，LIBERO 另存种子 7、初态 0 的十个任务视频 |
+| `libero_spatial_tcp_frame_136220_isaac_diagnosis_20261209` | 历史原始双图 checkpoint 的抽屉对照、固定帧换图和换指令、香蕉抓稳后的模型接手 |
+
+每个训练目录下的 `training/checkpoint-34090/adapter_model.safetensors` 是最终 LoRA。`isaac/<任务>/execution.mp4` 可直接播放；双图组的十段 LIBERO 录像在 `seeds/seed_7/libero_spatial/task_*/rollout_000_state_000/rollout.mp4`。原始指标、逐步轨迹和完整协议分别在各实验目录的 `RESULTS.md`、`seeds/`、`isaac/` 和 `protocol/`。[最终权重的 SHA-256](../provenance/compass-20261209/results.json)
+
+两组通用的准备及检查入口如下。设置 `ROOT` 为带有本地数据、仿真器和两个 Python 环境的 EASG 根目录，`RUN` 为本组独立的运行目录。三图选择 A800 配方；双图使用[单机八卡配方](../experiments/tcp_compass_two/README.md)。为复跑双图配对审计，按链接先生成三图基线的动作统计。
+
+```bash
+# 双图协议
+python experiments/tcp_compass_two/prepare.py "$RUN"
+# 三图协议在另一个 RUN 中准备
+# python experiments/tcp_compass_three/prepare.py "$RUN" --a800
+"$ROOT/output/.libero-model-fast/bin/python" "$RUN/protocol/check_training.py" "$ROOT" "$RUN"
+(cd "$ROOT" && output/.libero-sim/bin/python "$RUN/protocol/check_inputs.py" libero "$ROOT" "$RUN")
+(cd "$ROOT" && ./python.sh "$RUN/protocol/check_inputs.py" isaac "$ROOT" "$RUN")
+```
+
+评测器读取 `protocol/eval_contract.json` 选择图像模式、最终步数和进程数。最终 checkpoint 回传至 `RUN/training/` 后，运行 `python "$RUN/protocol/evaluate_run.py" "$ROOT" "$RUN" --gpus 1 4 5 6`；GPU 编号按机器调整。[双机训练脚本和参数](../experiments/tcp_compass_three/a800/README.md) · [诊断入口说明](../output/models/Qwen3.5-0.8B/libero_spatial_tcp_frame_136220_isaac_diagnosis_20261209/README.md)

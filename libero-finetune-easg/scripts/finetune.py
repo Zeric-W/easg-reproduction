@@ -20,7 +20,7 @@ from transformers import AutoProcessor, Trainer, TrainerCallback, TrainingArgume
 from transformers.trainer_utils import PREFIX_CHECKPOINT_DIR
 
 from tcp_action import SCHEMA, TcpAction
-from wrist_view import AXES_HINT, draw_axes
+from wrist_view import COMPASS_VIEW, WRIST_VIEWS, draw_axes, view_prompt
 from PIL import Image
 
 
@@ -54,7 +54,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser("LoRA SFT for Qwen3.5 vision-language models.")
     parser.add_argument("--model-path", default=str(Path(__file__).resolve().parents[1] / "models/Qwen3.5-0.8B"))
     parser.add_argument("--train-file", required=True)
-    parser.add_argument("--wrist-view", choices=("raw", "tcp-axes"), default="raw")
+    parser.add_argument("--wrist-view", choices=WRIST_VIEWS, default="raw")
     parser.add_argument("--eval-file", default=None)
     parser.add_argument("--output-dir", default="./outputs/libero_10")
     parser.add_argument("--image-root", default=None)
@@ -448,13 +448,21 @@ class JsonlSftDataset(Dataset):
 
     def resolve_example_messages(self, example: dict[str, Any]) -> list[dict[str, Any]]:
         messages = resolve_media_paths(normalize_messages(example), self.image_root)
-        if self.wrist_view == "tcp-axes":
-            images = [item for item in messages[0]["content"] if item["type"] == "image"]
+        if self.wrist_view != "raw":
+            content = messages[0]["content"]
+            images = [item for item in content if item["type"] == "image"]
+            if len(images) != 2:
+                raise ValueError("Expected an external RGB and a raw wrist RGB")
+            wrist_item = images[1]
             coordinates = example["metadata"]["wrist_tcp_pixels"]
-            with Image.open(images[1]["image"]) as wrist:
-                images[1]["image"] = draw_axes(wrist, coordinates)
-            prompt = next(item for item in messages[0]["content"] if item["type"] == "text")
-            prompt["text"] += AXES_HINT
+            with Image.open(wrist_item["image"]) as wrist:
+                annotated = draw_axes(wrist, coordinates)
+            if self.wrist_view == COMPASS_VIEW:
+                content.insert(content.index(wrist_item), {"type": "image", "image": annotated})
+            else:
+                wrist_item["image"] = annotated
+            prompt = next(item for item in content if item["type"] == "text")
+            prompt["text"] = view_prompt(prompt["text"], self.wrist_view)
         return messages
 
     def __getitem__(self, index: int) -> dict[str, Any]:

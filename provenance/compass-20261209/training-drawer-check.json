@@ -1,0 +1,36 @@
+{
+  "manifest_sha256": "a7a2a4231347e61de1da0e0621bb7bbcfed00c8236c4abeb011be8ac1980f19e",
+  "frames": 62250,
+  "demos": 500,
+  "instructions": [
+    "pick up the black bowl between the plate and the ramekin and place it on the plate",
+    "pick up the black bowl from table center and place it on the plate",
+    "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+    "pick up the black bowl next to the cookie box and place it on the plate",
+    "pick up the black bowl next to the plate and place it on the plate",
+    "pick up the black bowl next to the ramekin and place it on the plate",
+    "pick up the black bowl on the cookie box and place it on the plate",
+    "pick up the black bowl on the ramekin and place it on the plate",
+    "pick up the black bowl on the stove and place it on the plate",
+    "pick up the black bowl on the wooden cabinet and place it on the plate"
+  ],
+  "grip_label_counts": {
+    "1.0": 28187,
+    "0.0": 34063
+  },
+  "demos_with_close": 500,
+  "demos_with_close_then_open": 493,
+  "cabinet_tracks": 1500,
+  "max_joint_index_validation_error": 0.0,
+  "open_at_least_10cm_then_close_within_5mm": 0,
+  "top_drawer_demos": 50,
+  "top_drawer_start_range_cm": [
+    14.046254761634,
+    15.9610967751941
+  ],
+  "top_drawer_end_range_cm": [
+    12.766354513597378,
+    15.999937219816008
+  ],
+  "top_drawer_max_retraction_cm": 4.204631432381383
+}

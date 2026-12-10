@@ -15,11 +15,13 @@ MODEL_PATH="${MODEL_PATH:-$PROJECT_ROOT/models/Qwen3.5-0.8B}"
 TRAIN_FILE="${TRAIN_FILE:-$DATA_ROOT/samples.jsonl}"
 EVAL_FILE="${EVAL_FILE:-}"
 WRIST_VIEW="${WRIST_VIEW:-raw}"
-if [[ "$WRIST_VIEW" == "tcp-axes" ]]; then
-  default_output="$PROJECT_ROOT/outputs/${SUITE}_tcp_axes"
-else
-  default_output="$PROJECT_ROOT/outputs/$SUITE"
-fi
+case "$WRIST_VIEW" in
+  raw) default_output="$PROJECT_ROOT/outputs/$SUITE" ;;
+  tcp-axes) default_output="$PROJECT_ROOT/outputs/${SUITE}_tcp_axes" ;;
+  tcp-compass-two) default_output="$PROJECT_ROOT/outputs/${SUITE}_tcp_compass_two" ;;
+  tcp-compass-three) default_output="$PROJECT_ROOT/outputs/${SUITE}_tcp_compass_three" ;;
+  *) echo "Unknown wrist view: $WRIST_VIEW" >&2; exit 2 ;;
+esac
 OUTPUT_DIR="${OUTPUT_DIR:-$default_output}"
 RESUME_FROM_CHECKPOINT="${RESUME_FROM_CHECKPOINT:-}"
 ADAPTER_PATH="${ADAPTER_PATH:-}"

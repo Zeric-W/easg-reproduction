@@ -1,0 +1,59 @@
+{
+  "adapter_sha256": "83de51faf4b0089383989a982bf5da1d8ce0e866b22d7669749d80653d331d94",
+  "compared_source_files_match": true,
+  "paired_first_observations": {
+    "drawer_task": {
+      "other": "banana_task",
+      "same_first_tcp_and_grip": true,
+      "first_rgb_mean_abs_diff_external_wrist_0_to_255": [
+        0.15745035807291666,
+        0.4266357421875
+      ]
+    },
+    "drawer_task_wall480": {
+      "other": "banana_task_wall480",
+      "same_first_tcp_and_grip": true,
+      "first_rgb_mean_abs_diff_external_wrist_0_to_255": [
+        0.8336181640625,
+        0.9289347330729166
+      ]
+    }
+  },
+  "same_prefix_samples": 753,
+  "max_prefix_object_deviation_m": 0.0,
+  "fixed_frame_calls": 445,
+  "fresh_video_metadata": {
+    "drawer_task": {
+      "decoded_frames": 563,
+      "seconds": 37.53
+    },
+    "banana_task": {
+      "decoded_frames": 2159,
+      "seconds": 143.93
+    },
+    "drawer_task_wall480": {
+      "decoded_frames": 2273,
+      "seconds": 151.53
+    },
+    "banana_task_wall480": {
+      "decoded_frames": 2099,
+      "seconds": 139.93
+    },
+    "idle": {
+      "decoded_frames": 1690,
+      "seconds": 112.66
+    },
+    "drawer_open_grip": {
+      "decoded_frames": 1690,
+      "seconds": 112.66
+    },
+    "banana_replay": {
+      "decoded_frames": 836,
+      "seconds": 55.73
+    },
+    "grasp_handoff": {
+      "decoded_frames": 2196,
+      "seconds": 146.4
+    }
+  }
+}

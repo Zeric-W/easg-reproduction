@@ -7,9 +7,43 @@ from PIL import ImageDraw
 from tcp_action import TCP_IN_HAND
 
 
+COMPASS_VIEW = "tcp-compass-three"
+COMPASS_TWO = "tcp-compass-two"
+WRIST_VIEWS = ("raw", "tcp-axes", COMPASS_TWO, COMPASS_VIEW)
+COMPASS_ORDER = ("external", "wrist_tcp_axes", "raw_wrist")
 AXIS_LENGTH_M = 0.025
 AXES_HINT = (" The wrist image marks the TCP origin with a white dot. "
              "Red X, green Y and blue Z show the positive TCP axes. Each segment is 2.5 cm long.")
+
+
+def compass_order(mode):
+    return {COMPASS_TWO: COMPASS_ORDER[:2], COMPASS_VIEW: COMPASS_ORDER}[mode]
+
+
+def view_prompt(prompt, mode):
+    if mode in (COMPASS_TWO, COMPASS_VIEW):
+        original = "Control the LIBERO Panda using the external camera (image 1) and the wrist camera (image 2)."
+        heading = ("Image 1 is the external RGB view. Image 2 is the wrist RGB with the TCP "
+                   "compass. Image 3 is the same wrist RGB without markings. A white point is "
+                   "the TCP origin. Red X, green Y and blue Z are the positive TCP axes, "
+                   "each 2.5 cm long.")
+        if mode == COMPASS_TWO:
+            heading = heading.replace(" Image 3 is the same wrist RGB without markings.", "")
+        return heading + "\n" + prompt.removeprefix(original + "\n")
+    return prompt + AXES_HINT if mode == "tcp-axes" else prompt
+
+
+def isaac_projection(info, size):
+    """Project the same four metric points using the Isaac ROS optical frame (+Z forward)."""
+    origin = np.asarray(info["tcp_in_wrist_camera_m"])
+    basis = np.asarray(info["tcp_axes_in_wrist_camera"])
+    points = np.vstack((origin, origin + AXIS_LENGTH_M * basis.T))
+    if np.any(points[:, 2] <= 0):
+        raise ValueError("TCP axes cross the Isaac camera near plane")
+    pixels = points @ np.asarray(info["wrist_K"]).T
+    uv = pixels[:, :2] / pixels[:, 2:3]
+    # PIL resize maps pixel centres, including for the non-square Isaac camera.
+    return (uv + 0.5) * (np.asarray(size) / info["wrist_resolution"]) - 0.5
 
 
 def project_axes(origin, basis, camera_position, camera_rotation, fovy_deg, width, height, inverted=False):

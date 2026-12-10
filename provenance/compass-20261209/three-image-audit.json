@@ -1,0 +1,79 @@
+{
+  "scored_episodes": 480,
+  "scored_responses": 145483,
+  "counts": {
+    "matches_three": 145483,
+    "matches_two": 0,
+    "other": 0
+  },
+  "by_seed": {
+    "107": {
+      "matches_three": 51145
+    },
+    "207": {
+      "matches_three": 49599
+    },
+    "7": {
+      "matches_three": 44739
+    }
+  },
+  "image_order": [
+    "external",
+    "wrist_tcp_axes",
+    "raw_wrist"
+  ],
+  "size_wh": [
+    128,
+    128
+  ],
+  "example": {
+    "seed": 7,
+    "task": 0,
+    "state": 0,
+    "step": 0,
+    "server_prompt_tokens": 674
+  },
+  "expected_tokens_with_same_example_text": {
+    "2": {
+      "prompt_tokens": 608,
+      "grid_thw": [
+        [
+          1,
+          16,
+          16
+        ],
+        [
+          1,
+          16,
+          16
+        ]
+      ]
+    },
+    "3": {
+      "prompt_tokens": 674,
+      "grid_thw": [
+        [
+          1,
+          16,
+          16
+        ],
+        [
+          1,
+          16,
+          16
+        ],
+        [
+          1,
+          16,
+          16
+        ]
+      ]
+    }
+  },
+  "observed_prompt_token_range": [
+    670,
+    675
+  ],
+  "three_minus_two_tokens": 66,
+  "method": "Compare every scored step's own text, model chat template, fixed image grid and vLLM usage.prompt_tokens. Per-step RGB payloads were not archived."
+}

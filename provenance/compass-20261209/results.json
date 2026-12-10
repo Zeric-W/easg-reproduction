@@ -1,0 +1,309 @@
+{
+  "checkpoint": "final epoch 70",
+  "libero_protocol": {
+    "seeds": [
+      7,
+      107,
+      207
+    ],
+    "tasks": 10,
+    "states_per_task": 16,
+    "max_steps": 600
+  },
+  "isaac_protocol": {
+    "tasks": 8,
+    "trials_per_task": 1,
+    "wall_limit_seconds": 480
+  },
+  "training_jsonl_sha256": "a7a2a4231347e61de1da0e0621bb7bbcfed00c8236c4abeb011be8ac1980f19e",
+  "training_rows": 62250,
+  "runs": {
+    "two": {
+      "completed_utc": "2026-12-09T09:39:01+00:00",
+      "image_order": [
+        "external",
+        "wrist_tcp_axes"
+      ],
+      "gpus": 8,
+      "per_gpu_batch": 8,
+      "gradient_accumulation": 2,
+      "global_batch": 128,
+      "optimizer_steps": 34090,
+      "adapter_sha256": "275451509471fe678c0f73a61994aff4172f5e30381ebe4d38351d34cb9046c3",
+      "local_path_from_EASG_root": "output/models/Qwen3.5-0.8B/libero_spatial_tcp_compass_two_a800_20261209/training/checkpoint-34090/adapter_model.safetensors",
+      "libero": {
+        "successes": 330,
+        "total": 480,
+        "by_task": {
+          "0": {
+            "successes": 41,
+            "total": 48
+          },
+          "1": {
+            "successes": 34,
+            "total": 48
+          },
+          "2": {
+            "successes": 43,
+            "total": 48
+          },
+          "3": {
+            "successes": 43,
+            "total": 48
+          },
+          "4": {
+            "successes": 30,
+            "total": 48
+          },
+          "5": {
+            "successes": 36,
+            "total": 48
+          },
+          "6": {
+            "successes": 35,
+            "total": 48
+          },
+          "7": {
+            "successes": 8,
+            "total": 48
+          },
+          "8": {
+            "successes": 41,
+            "total": 48
+          },
+          "9": {
+            "successes": 19,
+            "total": 48
+          }
+        },
+        "by_seed": {
+          "7": {
+            "successes": 105,
+            "total": 160
+          },
+          "107": {
+            "successes": 111,
+            "total": 160
+          },
+          "207": {
+            "successes": 114,
+            "total": 160
+          }
+        }
+      },
+      "isaac": {
+        "pick_place_banana": {
+          "success": false,
+          "elapsed_wall_s": 480.02464156999486,
+          "elapsed_sim_s": 98.63333333333333,
+          "termination_reason": "wall_time_limit"
+        },
+        "occluded_banana_switch_book": {
+          "success": false,
+          "elapsed_wall_s": 480.00491705402965,
+          "elapsed_sim_s": 118.70833333333333,
+          "termination_reason": "wall_time_limit"
+        },
+        "occluded_banana_place": {
+          "success": false,
+          "elapsed_wall_s": 480.00030471297214,
+          "elapsed_sim_s": 138.95,
+          "termination_reason": "wall_time_limit"
+        },
+        "close_drawer": {
+          "success": false,
+          "elapsed_wall_s": 480.00028933701105,
+          "elapsed_sim_s": 64.79166666666667,
+          "termination_reason": "wall_time_limit"
+        },
+        "occluded_banana_switch_book_side_hint": {
+          "success": false,
+          "elapsed_wall_s": 480.00062812201213,
+          "elapsed_sim_s": 140.43333333333334,
+          "termination_reason": "wall_time_limit"
+        },
+        "close_laptop": {
+          "success": false,
+          "elapsed_wall_s": 480.02424338494893,
+          "elapsed_sim_s": 164.7,
+          "termination_reason": "wall_time_limit"
+        },
+        "grasp_cube": {
+          "success": false,
+          "elapsed_wall_s": 480.05932481901255,
+          "elapsed_sim_s": 139.95833333333334,
+          "termination_reason": "wall_time_limit"
+        },
+        "grasp_cucumber": {
+          "success": false,
+          "elapsed_wall_s": 480.0036607820075,
+          "elapsed_sim_s": 141.89166666666665,
+          "termination_reason": "wall_time_limit"
+        }
+      },
+      "output_action_counts": {
+        "libero": {
+          "total": 122134,
+          "positive_y_or_z": 67714,
+          "open_gripper": 65667
+        },
+        "isaac": {
+          "total": 742,
+          "positive_y_or_z": 678,
+          "open_gripper": 646
+        }
+      },
+      "local_videos": {
+        "isaac": 8,
+        "libero": 10
+      }
+    },
+    "three": {
+      "completed_utc": "2026-12-08T15:28:43+00:00",
+      "image_order": [
+        "external",
+        "wrist_tcp_axes",
+        "raw_wrist"
+      ],
+      "gpus": 16,
+      "per_gpu_batch": 8,
+      "gradient_accumulation": 1,
+      "global_batch": 128,
+      "optimizer_steps": 34090,
+      "adapter_sha256": "91444785b132a33e7eefe6d1ac57143cd8ef867b1f94950443042b9925aabf58",
+      "local_path_from_EASG_root": "output/models/Qwen3.5-0.8B/libero_spatial_tcp_compass_three_a800_20261208/training/checkpoint-34090/adapter_model.safetensors",
+      "libero": {
+        "successes": 269,
+        "total": 480,
+        "by_task": {
+          "0": {
+            "successes": 31,
+            "total": 48
+          },
+          "1": {
+            "successes": 14,
+            "total": 48
+          },
+          "2": {
+            "successes": 41,
+            "total": 48
+          },
+          "3": {
+            "successes": 32,
+            "total": 48
+          },
+          "4": {
+            "successes": 19,
+            "total": 48
+          },
+          "5": {
+            "successes": 31,
+            "total": 48
+          },
+          "6": {
+            "successes": 21,
+            "total": 48
+          },
+          "7": {
+            "successes": 31,
+            "total": 48
+          },
+          "8": {
+            "successes": 35,
+            "total": 48
+          },
+          "9": {
+            "successes": 14,
+            "total": 48
+          }
+        },
+        "by_seed": {
+          "7": {
+            "successes": 92,
+            "total": 160
+          },
+          "107": {
+            "successes": 92,
+            "total": 160
+          },
+          "207": {
+            "successes": 85,
+            "total": 160
+          }
+        }
+      },
+      "isaac": {
+        "pick_place_banana": {
+          "success": false,
+          "elapsed_wall_s": 480.0460669489694,
+          "elapsed_sim_s": 127.89999999999999,
+          "termination_reason": "wall_time_limit"
+        },
+        "occluded_banana_switch_book": {
+          "success": false,
+          "elapsed_wall_s": 480.02147552004317,
+          "elapsed_sim_s": 88.975,
+          "termination_reason": "wall_time_limit"
+        },
+        "occluded_banana_place": {
+          "success": false,
+          "elapsed_wall_s": 480.0295756899868,
+          "elapsed_sim_s": 98.73333333333333,
+          "termination_reason": "wall_time_limit"
+        },
+        "close_drawer": {
+          "success": true,
+          "elapsed_wall_s": 288.0251468659844,
+          "elapsed_sim_s": 75.78333333333333,
+          "termination_reason": "success"
+        },
+        "occluded_banana_switch_book_side_hint": {
+          "success": false,
+          "elapsed_wall_s": 480.0003236780176,
+          "elapsed_sim_s": 49.56666666666666,
+          "termination_reason": "wall_time_limit"
+        },
+        "close_laptop": {
+          "success": false,
+          "elapsed_wall_s": 480.0170908010332,
+          "elapsed_sim_s": 172.33333333333334,
+          "termination_reason": "wall_time_limit"
+        },
+        "grasp_cube": {
+          "success": false,
+          "elapsed_wall_s": 480.0002553840168,
+          "elapsed_sim_s": 34.641666666666666,
+          "termination_reason": "wall_time_limit"
+        },
+        "grasp_cucumber": {
+          "success": false,
+          "elapsed_wall_s": 480.0244057259988,
+          "elapsed_sim_s": 81.03333333333333,
+          "termination_reason": "wall_time_limit"
+        }
+      },
+      "output_action_counts": {
+        "libero": {
+          "total": 145483,
+          "positive_y_or_z": 78428,
+          "open_gripper": 71814
+        },
+        "isaac": {
+          "total": 916,
+          "positive_y_or_z": 910,
+          "open_gripper": 823
+        }
+      },
+      "local_videos": {
+        "isaac": 8,
+        "libero": 0
+      }
+    }
+  },
+  "paired_libero": {
+    "both": 203,
+    "two_only": 127,
+    "three_only": 66,
+    "neither": 84
+  }
+}
