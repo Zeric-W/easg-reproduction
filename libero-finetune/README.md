@@ -69,6 +69,25 @@ python scripts/convert_libero_hdf5.py --input-dir "$DEMO_DIR" --output-dir "$DAT
 python scripts/validate_dataset.py "$DATA_ROOT"
 ```
 
+#### Single-step JEV wrist-optical labels for Spatial
+
+The JEV variant uses the same two RGB images, measured world-frame proprioception, task state and gripper labels as the Frame Spatial run. At observation `t`, it expresses Frame's original OSC command at `t+1` in the current wrist camera's optical axes (right, down, forward). Translation is in centimetres and rotation is a right-handed axis-angle vector in degrees. The final observation of each demonstration keeps Frame's terminal no-op and last gripper command. See the [model prompt](prompt_jev_wrist1.txt).
+
+Run from `libero-finetune/` in the simulation environment with NumPy, SciPy, h5py and Pillow. Point `DATA_ROOT` at the complete converted Frame Spatial directory and `DEMO_DIR` at its original HDF5 files.
+
+```bash
+JEV_DIR="$(dirname "$DATA_ROOT")/libero_spatial_jev_wrist1"
+python scripts/build_jev_wrist1.py --frame-dir "$DATA_ROOT" --hdf5-dir "$DEMO_DIR" --output-dir "$JEV_DIR"
+python scripts/validate_dataset.py "$JEV_DIR" --skip-image-decode
+python scripts/verify_jev_wrist1.py "$JEV_DIR" --hdf5-dir "$DEMO_DIR"
+```
+
+The builder writes a new directory atomically, with relative image paths, a copy of the prompt, and input/output JSONL checksums in `dataset.json`. Images share storage with Frame through hard links on the same filesystem. Treat the pixels as immutable. On a different filesystem the builder copies the images. The verifier decodes every PNG and compares its pixels to HDF5, then checks full-precision and text-quantized actions against the raw controller commands.
+
+For the full Spatial release, the Frame source used by both December 25 training runs has SHA-256 `5d8c8774abb8e6af39032ae62da88141695ad93f37b70aaeb2d0863bcadb432a`. The wrist dataset contains 62,250 samples from 500 demonstrations across 10 tasks. Its JSONL SHA-256 for this build is `d3c113dd2824f24f578dd47a9e502fcbdaa119b2e06f34cc476ff638ac81085d`.
+
+**Training compatibility.** The reproduction branch's `scripts/finetune.py` (SHA-256 `21ebf0845f6bbc0c702ef409f1a8c9e561e84e564464407161947d2826da0436`) and `recipes/libero_spatial.sh` (SHA-256 `d99f82e8c6ff7596e9ffa8cc7217d9df5912b5ce3b7ea1881fd46d3f884b67e1`) match both active Frame snapshots. For a matched training run, reuse the chosen run's launcher arguments and initialization, using `--train-file "$JEV_DIR/samples.jsonl" --image-root "$JEV_DIR"` and a fresh output directory. The generic reproduction launcher defaults to 70 epochs. For future closed-loop evaluation, use the wrist prompt and rotate **both** predicted vectors back into the controller's base axes using the camera orientation at observation time, before applying the OSC normalization.
+
 ### 2. Train the adapter
 
 Each suite’s recipe trains a new LoRA adapter on the pretrained base model with a learning rate of `5e-5`, 4 samples per GPU, and 2 gradient accumulation steps. The schedules are 70 epochs for Spatial/Goal, 80 for Object, and 75 for Long (`libero_10`).
