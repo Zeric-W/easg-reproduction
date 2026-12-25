@@ -353,7 +353,18 @@ def inverse_scale_pose_action(physical_pose: Any, controller_config: dict[str, A
     return unclipped, np.clip(unclipped, input_min, input_max)
 
 
-def parsed_to_libero_action(parsed: ParsedAction, controller_config: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
+def wrist_optical_to_world(sim: Any) -> Any:
+    """Columns are the wrist image's right, down and forward axes in world coordinates."""
+    import numpy as np
+
+    camera = sim.model.camera_name2id("robot0_eye_in_hand")
+    mujoco_axes = sim.data.cam_xmat[camera].reshape(3, 3)
+    return mujoco_axes * np.array([1.0, -1.0, -1.0])
+
+
+def parsed_to_libero_action(
+    parsed: ParsedAction, controller_config: dict[str, Any], *, optical_to_world: Any = None,
+) -> tuple[Any, dict[str, Any]]:
     import numpy as np
 
     physical_pose = np.concatenate(
@@ -362,6 +373,10 @@ def parsed_to_libero_action(parsed: ParsedAction, controller_config: dict[str, A
             np.radians(np.asarray(parsed.right_rotation_deg, dtype=np.float64)),
         ]
     )
+    if optical_to_world is not None:
+        # Both quantities are vectors. Apply only the orientation of the camera,
+        # since the commanded point remains the gripper control point.
+        physical_pose = (physical_pose.reshape(2, 3) @ optical_to_world.T).reshape(6)
     unclipped_pose, pose = inverse_scale_pose_action(physical_pose, controller_config)
     gripper_unclipped = 1.0 - 2.0 * float(parsed.right_gripper)
     gripper = float(np.clip(gripper_unclipped, -1.0, 1.0))
@@ -373,6 +388,8 @@ def parsed_to_libero_action(parsed: ParsedAction, controller_config: dict[str, A
         "pose_was_clipped": bool(np.any(np.abs(unclipped_pose - pose) > 1e-12)),
         "gripper_was_clipped": bool(abs(gripper_unclipped - gripper) > 1e-12),
     }
+    if optical_to_world is not None:
+        conversion.update(action_frame="current_wrist_optical", optical_to_world=optical_to_world.tolist())
     return action, conversion
 
 
@@ -629,7 +646,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--adapter-path", type=Path, help="PEFT adapter directory (defaults to the bundled adapter for --benchmark)")
     parser.add_argument("--model-python", type=Path, default=DEFAULT_MODEL_PYTHON)
     parser.add_argument("--libero-root", type=Path, default=LIBERO_ROOT)
-    parser.add_argument("--prompt-template", type=Path, default=DEFAULT_PROMPT)
+    parser.add_argument("--action-frame", choices=("base", "wrist-optical"), default="base",
+                        help="Coordinate system in which the trained policy predicts its OSC command")
+    parser.add_argument("--prompt-template", type=Path, help="Defaults to the prompt for --action-frame")
     parser.add_argument("--output-dir", type=Path,
                         help="Exact run directory (default: EASG/output/models/<model>/<benchmark>/<UTC timestamp>)")
     parser.add_argument("--benchmark", default="libero_goal")
@@ -659,6 +678,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--save-video", action="store_true", help="Also save a side-by-side MP4 per episode")
     parser.add_argument("--save-input-images", action="store_true", help="Save per-step policy input images")
     args = parser.parse_args()
+    if args.prompt_template is None:
+        args.prompt_template = PROJECT_ROOT / "prompt_jev_wrist1.txt" if args.action_frame == "wrist-optical" else DEFAULT_PROMPT
     if args.adapter_path is None:
         if args.benchmark not in BUNDLED_ADAPTERS:
             parser.error("supply --adapter-path for a benchmark without a bundled adapter")
@@ -731,11 +752,12 @@ def run_episode(
                 Image.fromarray(agent_image).save(images_dir / f"step_{step:04d}_agentview.png", compress_level=1)
                 Image.fromarray(wrist_image).save(images_dir / f"step_{step:04d}_eye_in_hand.png", compress_level=1)
             prompt, robot_state = render_prompt(prompt_template, instruction, obs)
+            basis = wrist_optical_to_world(env.sim) if getattr(args, "action_frame", "base") == "wrist-optical" else None
             response = policy.predict(prompt, [agent_image, wrist_image])
             parse_error = None
             try:
                 parsed = parse_action_text(response["prediction"])
-                action, conversion = parsed_to_libero_action(parsed, controller_config)
+                action, conversion = parsed_to_libero_action(parsed, controller_config, optical_to_world=basis)
             except ValueError as exc:
                 parse_errors += 1
                 parse_error = str(exc)
@@ -966,6 +988,7 @@ def main_suite(args: argparse.Namespace) -> int:
         "model_path": str(args.model_path.expanduser().resolve()),
         "adapter_path": str(resolve_adapter_path(args.adapter_path)),
         "prompt_template": str(prompt_path),
+        "action_frame": args.action_frame,
         "torch_dtype": args.torch_dtype,
         "attn_implementation": args.attn_implementation,
         "max_new_tokens": args.max_new_tokens,
@@ -997,6 +1020,7 @@ def main_suite(args: argparse.Namespace) -> int:
             "--model-python", str(args.model_python.expanduser().absolute()),
             "--libero-root", str(args.libero_root.expanduser().resolve()),
             "--prompt-template", str(prompt_path),
+            "--action-frame", args.action_frame,
             "--output-dir", str(output_dir),
             "--benchmark", args.benchmark,
             "--episodes-per-task", str(args.episodes_per_task),
